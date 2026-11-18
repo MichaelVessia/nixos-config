@@ -23,8 +23,8 @@ in {
     onActivation = {
       autoUpdate = true;
       upgrade = true;
-      # Homebrew no longer supports the bundle install --cleanup switch.
-      cleanup = "none";
+      # Uninstall and zap anything not declared here.
+      cleanup = "zap";
     };
 
     # Third-party taps
@@ -35,7 +35,9 @@ in {
     # CLI tools that work better from Homebrew
     brews = [
       "mas" # Mac App Store CLI
+      "mole"
       "mosh"
+      "xcodegen"
     ];
 
     # GUI Applications (casks)

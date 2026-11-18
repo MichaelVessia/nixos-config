@@ -49,6 +49,7 @@
     unzip
     file
     tree
+    tmux
     btop
     ncdu
     difftastic

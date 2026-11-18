@@ -60,6 +60,7 @@
       obsidian # note-taking and knowledge management
 
       # terminal emulators
+      tmux # DMS uses it as its terminal multiplexer
 
       btop # replacement of htop/nmon
       difftastic # structural git diff viewer
