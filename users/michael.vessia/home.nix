@@ -29,7 +29,7 @@
   };
 
   # Homebrew's tap-trust checks break `brew bundle --cleanup` during darwin
-  # activation for third-party taps (humanlayer, nkzw-tech): `brew trust` state
+  # activation for third-party taps (anomalyco): `brew trust` state
   # does not survive brew bundle runs, so activation dies before home-manager
   # ever runs. Opt out of trust checks; our taps are declared in hosts/flomac.
   # brew's launcher sources this file itself, so it applies even under the

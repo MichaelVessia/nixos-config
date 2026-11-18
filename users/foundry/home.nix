@@ -13,11 +13,9 @@
     ../../modules/programs/nvf
     ../../modules/programs/git.nix
     ../../modules/programs/shell.nix
-    ../../modules/programs/zellij.nix
     ../../modules/programs/ssh.nix
     ../../modules/programs/vaults.nix
     ../../modules/programs/t3.nix
-    ../../modules/programs/worktrunk.nix
     ../../modules/secrets/foundry.nix
   ];
 
@@ -51,22 +49,17 @@
     unzip
     file
     tree
-    tmux
     btop
     ncdu
     difftastic
-    lazygit
     lsof
     cloudflared
     nix-output-monitor
     pkgs-unstable.devbox
-    devenv
     lefthook
     sops
     age
     ssh-to-age
     inputs.llm-agents.packages.${pkgs.system}.claude-code
-    inputs.llm-agents.packages.${pkgs.system}.herdr
-    inputs.llm-agents.packages.${pkgs.system}.hunk
   ];
 }

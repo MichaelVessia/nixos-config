@@ -42,7 +42,6 @@
       url = "github:AvengeMedia/DankMaterialShell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    fmcal.url = "github:MichaelVessia/fmcal";
     # Hex builds Linux only; flomac installs the Homebrew cask.
     hex = {
       url = "github:anomalyco/hex";
@@ -52,10 +51,6 @@
     };
     paperless-cli.url = "github:MichaelVessia/paperless-cli";
     subq.url = "github:MichaelVessia/subq";
-    worktrunk = {
-      url = "github:max-sixty/worktrunk";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -149,7 +144,6 @@
                 niri.homeModules.niri
                 dms.homeModules.dank-material-shell
                 dms.homeModules.niri
-                inputs.worktrunk.homeModules.default
               ];
 
               home-manager.extraSpecialArgs = inputs // specialArgs;
@@ -183,7 +177,6 @@
                 niri.homeModules.niri
                 dms.homeModules.dank-material-shell
                 dms.homeModules.niri
-                inputs.worktrunk.homeModules.default
               ];
               home-manager.extraSpecialArgs = inputs // specialArgs;
               home-manager.users.${username} = import ./users/${username}/home.nix;
@@ -237,7 +230,6 @@
               home-manager.backupFileExtension = "backup";
               home-manager.sharedModules = [
                 sops-nix.homeManagerModules.sops
-                inputs.worktrunk.homeModules.default
               ];
               home-manager.extraSpecialArgs = inputs // specialArgs;
               home-manager.users.${username} = import ./users/foundry/home.nix;
@@ -264,7 +256,6 @@
               home-manager.useUserPackages = true;
               home-manager.backupFileExtension = "backup";
               home-manager.sharedModules = [
-                inputs.worktrunk.homeModules.default
               ];
               home-manager.extraSpecialArgs = inputs // specialArgs;
               home-manager.users.${username} = import ./users/dev-machine/home.nix;
@@ -345,7 +336,6 @@
               home-manager.backupFileExtension = "backup";
               home-manager.sharedModules = [
                 sops-nix.homeManagerModules.sops
-                inputs.worktrunk.homeModules.default
               ];
 
               home-manager.extraSpecialArgs = inputs // specialArgs;

@@ -54,8 +54,6 @@ in {
 
       [ -f "$SECRETS_DIR/paperless_url" ] && export PAPERLESS_URL="$(cat "$SECRETS_DIR/paperless_url")"
       [ -f "$SECRETS_DIR/paperless_token" ] && export PAPERLESS_TOKEN="$(cat "$SECRETS_DIR/paperless_token")"
-      [ -f "$SECRETS_DIR/fmcal_username" ] && export FMCAL_USERNAME="$(cat "$SECRETS_DIR/fmcal_username")"
-      [ -f "$SECRETS_DIR/fmcal_password" ] && export FMCAL_PASSWORD="$(cat "$SECRETS_DIR/fmcal_password")"
       [ -f "$SECRETS_DIR/hass_server" ] && export HASS_SERVER="$(cat "$SECRETS_DIR/hass_server")"
       [ -f "$SECRETS_DIR/hass_token" ] && export HASS_TOKEN="$(cat "$SECRETS_DIR/hass_token")"
       [ -f "$SECRETS_DIR/freshrss_api_user" ] && export FRESHRSS_API_USER="$(cat "$SECRETS_DIR/freshrss_api_user")"
@@ -70,7 +68,6 @@ in {
       [ -f "$SECRETS_DIR/unifi_api_key" ] && export UNIFI_API_KEY="$(cat "$SECRETS_DIR/unifi_api_key")"
       [ -f "$SECRETS_DIR/flocasts_npm_token" ] && export FLOCASTS_NPM_TOKEN="$(cat "$SECRETS_DIR/flocasts_npm_token")"
       [ -f "$SECRETS_DIR/github_token" ] && export GITHUB_TOKEN="$(cat "$SECRETS_DIR/github_token")"
-      [ -f "$SECRETS_DIR/jira_api_token" ] && export JIRA_API_TOKEN="$(cat "$SECRETS_DIR/jira_api_token")"
       [ -f "$SECRETS_DIR/dd_app_key" ] && export DD_APP_KEY="$(cat "$SECRETS_DIR/dd_app_key")"
       [ -f "$SECRETS_DIR/dd_api_key" ] && export DD_API_KEY="$(cat "$SECRETS_DIR/dd_api_key")"
 
@@ -92,7 +89,6 @@ in {
         export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="https://otlp.datadoghq.com/v1/traces"
       fi
 
-      [ -f "$SECRETS_DIR/rootly_api_key" ] && export ROOTLY_API_KEY="$(cat "$SECRETS_DIR/rootly_api_key")"
 
       # share [PORT] [DIR] — serve a directory over HTTP and expose it via a
       # Cloudflare quick tunnel. Defaults: port 8000, current directory.
@@ -122,7 +118,6 @@ in {
       co = "codex";
       coy = "codex --yolo";
       cory = "codex --resume --yolo";
-      oc = "opencode2";
 
       # eza aliases (ls replacement)
       ls = "eza";
@@ -144,42 +139,6 @@ in {
       mkdir = "mkdir -p";
       mv = "mv -v";
       rm = "rm -v";
-
-      # Git aliases
-      gaa = "git add -A";
-      ga = "git add";
-      gbd = "git branch --delete";
-      gb = "git branch";
-      gc = "git commit";
-      gcm = "git commit -m";
-      gcob = "git checkout -b";
-      gco = "git checkout";
-      gd = "git diff";
-      gl = "git log";
-      gp = "git push";
-      gph = "git push -u origin HEAD";
-      gs = "git status";
-      gst = "git stash";
-      gstp = "git stash pop";
-
-      # NH (nix helper) aliases - platform-aware
-      # NixOS
-      nrs = "nh os switch"; # rebuild and switch (NixOS)
-      nrt = "nh os test"; # test build (reverts on reboot)
-      nrb = "nh os boot"; # build, activate on next boot
-      ngen = "nh os generations"; # list generations
-      nroll = "nh os rollback"; # rollback to previous
-      # macOS (nix-darwin)
-      nds = "nh darwin switch"; # rebuild and switch (darwin)
-      # Cross-platform
-      nrc = "nh clean all"; # garbage collect
-      nsearch = "nh search"; # search packages
-
-      # zellij aliases
-      zls = "zellij list-sessions"; # list sessions
-      zn = "zellij --session"; # new session (usage: zn myname)
-      za = "zellij attach"; # attach to session
-      zk = "zellij kill-session"; # kill session
     };
 
     sessionVariables =

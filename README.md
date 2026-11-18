@@ -93,7 +93,7 @@ with `t3code-desktop` or **T3 Code (Nightly)** from the application launcher.
 Personal hosts (`framework13` and `forge`) stay separate from the work/hub
 setup (`flomac`, `dev-machine`, `foundry`): they use personal Antigravity,
 direct xAI (`grok login`), and direct OpenAI Codex (`codex login`), with no
-CLIProxyAPI hub, Claude Code, OpenCode, or Pi. In-app automatic updates are
+CLIProxyAPI hub or Claude Code. In-app automatic updates are
 disabled because Nix manages the installed desktop version; update the
 package's version and checksum to upgrade. Forge also runs `t3code.service`
 with `linger` and Tailscale Serve so Framework13 can connect to it remotely.
@@ -134,9 +134,6 @@ Forge disables accepted Tailscale subnet routes because it is already on the
 advertised homelab LAN. Accepting that subnet sends LAN replies through
 `tailscale0`, breaking direct SSH access. The Framework keeps route acceptance
 enabled for access away from home. Forge's Tailscale operator is `michaelvessia`.
-Forge uses `vaults.deviceName = "forge"` and generates its own Syncthing identity.
-Register that identity in `modules/programs/vault-devices.nix` and rebuild peers
-before expecting bidirectional vault synchronization.
 
 Forge uses the shared host metrics collector. In Maple, filter host metrics
 by `host.name=forge` or `service.name=forge-host`.
@@ -147,7 +144,7 @@ by `host.name=forge` or `service.name=forge-host`.
 and a Btrfs SSD. Its installer-generated mounts are preserved in
 `hosts/foundry/hardware-configuration.nix`; regenerate that file on the machine
 if the disk layout changes. The headless Home Manager profile in
-`users/foundry/home.nix` reuses the shell, Git, Neovim, Zellij, Worktrunk, and
+`users/foundry/home.nix` reuses the shell, Git, Neovim, and
 agent modules without importing the desktop package collection.
 
 Keep the repository at `/home/michaelvessia/nixos-config`: agent settings use writable
@@ -199,7 +196,7 @@ without GitHub credentials, so the host must not use private inputs such as
 first access (Session Manager, then `sudo tailscale up`), and keep Tailscale
 and sshd enabled, or the box becomes unreachable once `bootstrap_access` is off.
 
-`users/dev-machine/home.nix` keeps only Claude Code, Codex, herdr, the shell
+`users/dev-machine/home.nix` keeps only Claude Code, Codex, the shell
 and Git modules, a short skill list (`agentSkills.personal`), and some
 `scripts/` groups (`scripts.groups`). Agents write notes to the local
 `~/vaults/flosports`, which does not sync. Sudo needs no password because the
@@ -249,7 +246,7 @@ install it, then start a new agent session to load its catalog entry.
 
 ## Agent MCP servers
 
-Pi, Codex, Claude Code, OpenCode, and Grok use Executor and the
+Codex, Claude Code, and Grok use Executor and the
 [Figma remote MCP server](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/).
 Slack tools use Executor. Figma connects directly because it does not work
 through Executor. Claude Code disables imported claude.ai
@@ -273,26 +270,22 @@ Claude and Codex use the Nix-pinned t3-pstack plugin. Activation installs it
 into their default and configured T3 homes. Personal skills remain separate.
 See [t3-pstack setup](modules/programs/agents/pstack/README.md) for model rules,
 checks, and updates. The upstream plugin supports Claude and Codex in T3;
-Grok and OpenCode retain shared instructions and personal skills.
+Grok retains shared instructions and personal skills.
 
-On framework13 and Forge, Codex, Antigravity, and Grok use the same local
-Executor v2 CLI sign-in. Sign in once on each host and start new agent
-sessions:
+On framework13 and forge, sign in to the personal Executor once per host.
+Codex, Antigravity, and Grok share the CLI credential.
 
 ```bash
 executor login --host https://executor.home.vessia.net
 ```
 
-The CLI stores the credential locally. Home Manager configures each client
-to start `executor mcp` with the personal server origin. Use
-`executor whoami --host https://executor.home.vessia.net` to check
-the sign-in.
+Run `executor whoami --host https://executor.home.vessia.net` to check the
+sign-in. Then start new agent sessions.
 
 Work hosts use `executor-flosports` at `https://executor.flosports.tv/mcp`.
-Authorize the work connection in each client. Use `/mcp-auth executor-flosports`
-in Pi, `codex mcp login executor-flosports` in Codex, and
-`opencode2 mcp auth executor-flosports` in OpenCode. In Claude Code or Grok,
-open the MCP panel and authenticate the connection.
+In Codex, run `codex mcp login executor-flosports`. In Claude Code or Grok,
+open the MCP panel and authenticate the connection. Use the same steps with
+`figma` for the Figma connection.
 
 ## Remote T3 threads
 
@@ -300,6 +293,8 @@ Use the native T3 connection for the current environment. For remote T3,
 discover the target host in the personal Executor. Keep each remote T3 OAuth
 connection in Executor. The FloSports instance cannot reach the private
 Tailscale addresses.
+
+The `flomac` SSH alias uses `c6dwvf3hjg.bison-gray.ts.net`.
 
 ## Secrets Management
 

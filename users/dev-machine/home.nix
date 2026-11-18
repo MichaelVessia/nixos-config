@@ -15,13 +15,11 @@
     ../../modules/programs/gcloud.nix
     ../../modules/programs/git.nix
     ../../modules/programs/shell.nix
-    ../../modules/programs/zellij.nix
     ../../modules/programs/ssh.nix
     ../../modules/programs/vaults.nix
-    ../../modules/programs/worktrunk.nix
   ];
 
-  scripts.groups = ["file-management" "git" "process-management"];
+  scripts.groups = ["git"];
 
   # dev-machine has no sops key. Copy the hub client key here by hand.
   agentHarnesses.cliproxyHub.keyFile = "/home/michaelvessia/.config/cliproxyapi/access-key";
@@ -29,7 +27,6 @@
   agentSkills.personal = [
     "agent-browser"
     "effect-program-design"
-    "herdr"
     "leaving-pr-comments"
     "pstack-sync"
   ];
@@ -61,6 +58,5 @@
     (pkgs-unstable.callPackage ../../modules/programs/pup {}) # Datadog API CLI; needs newer rustc than 25.11 ships
     inputs.llm-agents.packages.${pkgs.system}.agent-browser
     inputs.llm-agents.packages.${pkgs.system}.claude-code
-    inputs.llm-agents.packages.${pkgs.system}.herdr
   ];
 }

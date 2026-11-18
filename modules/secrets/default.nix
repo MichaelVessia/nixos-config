@@ -8,8 +8,6 @@
     # Declare secrets here (must match keys in secrets/framework13.yaml)
     secrets.paperless_url.owner = "michaelvessia";
     secrets.paperless_token.owner = "michaelvessia";
-    secrets.fmcal_username.owner = "michaelvessia";
-    secrets.fmcal_password.owner = "michaelvessia";
     secrets.hass_server.owner = "michaelvessia";
     secrets.hass_token.owner = "michaelvessia";
     secrets.freshrss_api_user.owner = "michaelvessia";

@@ -10,7 +10,6 @@
   home.packages = with pkgs;
     [
       fastfetch
-      yazi
 
       # archives
       zip
@@ -31,18 +30,12 @@
       curl
       wget
       pkgs-unstable.gws # Google Workspace CLI; only in unstable
-      jira-cli-go # Jira CLI
       (pkgs.callPackage ./linear-cli {}) # Linear CLI
       lefthook
       # Note: atuin, zoxide, fzf, eza, and bat are configured as programs in shell.nix for shell integration
 
       # networking tools
-      mtr # A network diagnostic tool
-      iperf3
       dnsutils # `dig` + `nslookup`
-      ldns # replacement of `dig`, it provide the command `drill`
-      nmap # A utility for network discovery and security auditing
-      ipcalc # it is a calculator for the IPv4/v6 addresses
       cloudflared # Cloudflare tunnels; `cloudflared tunnel --url http://localhost:PORT` for a quick public URL
 
       # misc
@@ -62,35 +55,23 @@
       nix-output-monitor
       nh # nix helper - better CLI for nixos-rebuild/darwin-rebuild
       pkgs-unstable.devbox # portable development environments; repos pin devbox.lock to newer releases than stable ships
-      devenv # developer environments with nix
 
       # productivity
-      glow # markdown previewer in terminal
       obsidian # note-taking and knowledge management
-      dbeaver-bin # database management tool
-      # Note: whisper-cpp is configured in transcribe.nix
 
       # terminal emulators
-      tmux
 
       btop # replacement of htop/nmon
       difftastic # structural git diff viewer
-      lazygit # terminal UI for git
       lazydocker # terminal UI for docker
       lsof # list open files
 
       inputs.llm-agents.packages.${pkgs.system}.agent-browser
-      inputs.llm-agents.packages.${pkgs.system}.agentsview
-      # claude-code, codex, grok, opencode, and pi are installed by their harness modules
-      inputs.llm-agents.packages.${pkgs.system}.herdr
-      inputs.llm-agents.packages.${pkgs.system}.hunk
     ]
     ++ lib.optionals stdenv.isDarwin [
       pngpaste # grab images from clipboard
-      (pkgs.callPackage ./rootly {}) # Rootly incident management CLI
     ]
     ++ lib.optionals stdenv.isLinux [
-      inputs.llm-agents.packages.${pkgs.system}.orca
       pkgs-unstable.signal-desktop # Signal expires old builds; keep it on the rolling package set.
       wl-clipboard # clipboard provider for wayland (required for neovim clipboard integration)
       xclip # X11 clipboard provider
