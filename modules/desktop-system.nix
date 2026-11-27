@@ -64,10 +64,14 @@
     pulse.enable = true;
   };
 
-  # Audio tools for debugging
   environment.systemPackages = with pkgs; [
+    # Audio tools for debugging
     pavucontrol
     alsa-utils
+
+    # Password manager (system-level so polkit links its action policy)
+    bitwarden-desktop
+    bitwarden-cli
   ];
 
   # Enable Bluetooth
