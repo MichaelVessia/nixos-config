@@ -108,6 +108,13 @@
       "owner": "alchemy-docker",
       "milestone": "M2"
     },
+    "trilium": {
+      "port": 37841,
+      "bind": "loopback",
+      "domains": ["notes.lan"],
+      "owner": "alchemy-docker",
+      "milestone": "M2"
+    },
     "pocketId": {
       "port": 1411,
       "bind": "loopback",

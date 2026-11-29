@@ -37,6 +37,7 @@
     "immich" = "immich";
     "kiosk" = "kiosk";
     "frame" = "frame";
+    "notes" = "trilium";
     "paperless" = "paperless";
     "teddycloud" = "teddycloud";
   };
