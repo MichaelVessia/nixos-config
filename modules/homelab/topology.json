@@ -229,14 +229,6 @@
       "owner": "vm",
       "milestone": "M7"
     },
-    "syncthing": {
-      "port": 22000,
-      "uiPort": 8384,
-      "bind": "lan",
-      "domains": ["syncthing.lan"],
-      "owner": "nixos",
-      "milestone": "M8"
-    },
     "maple": {
       "port": 4318,
       "bind": "loopback",

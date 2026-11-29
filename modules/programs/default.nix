@@ -20,7 +20,6 @@
     ./ssh.nix
     ./stack.nix
     ./vaults.nix
-    ./syncthing.nix
     ./transcribe.nix
     ./worktrunk.nix
     ./x-to-obsidian.nix

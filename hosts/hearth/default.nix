@@ -131,7 +131,6 @@ in {
       enable = true;
       serveExecutor.enable = true;
     };
-    syncthing.enable = true;
     homeassistant = {
       enable = true;
       parentInterface = "eno1";

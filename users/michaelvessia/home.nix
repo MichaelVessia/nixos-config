@@ -3,7 +3,6 @@
   pkgs,
   pkgs-unstable,
   inputs,
-  osConfig,
   ...
 }: {
   imports = [
@@ -35,14 +34,7 @@
   agentHarnesses.cliproxyHub.enable = false;
   agentHarnesses.pstack.modelsFile = ../../modules/programs/agents/shared/pstack-models-personal.md;
 
-  # Preserve existing shares until this device can be inventoried.
-  services.syncthing.overrideDevices = false;
-  services.syncthing.overrideFolders = false;
-
-  vaults = {
-    deviceName = osConfig.networking.hostName;
-    profile = "personal";
-  };
+  vaults.profile = "personal";
 
   home.username = "michaelvessia";
   home.homeDirectory = "/home/michaelvessia";

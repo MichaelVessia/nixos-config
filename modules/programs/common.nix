@@ -69,7 +69,6 @@
       obsidian # note-taking and knowledge management
       dbeaver-bin # database management tool
       # Note: whisper-cpp is configured in transcribe.nix
-      # Note: syncthing is configured in syncthing.nix
 
       # terminal emulators
       tmux

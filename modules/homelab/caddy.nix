@@ -55,7 +55,6 @@
     radarr = arrClientPaths;
     sabnzbd = arrClientPaths;
     sonarr = arrClientPaths;
-    syncthing = ["/rest/*"];
     teddycloud = ["/health"];
     tubearchivist = [];
     uptimekuma = ["/api/push/*" "/api/status-page/*" "/status" "/status/*" "/metrics"];
@@ -228,7 +227,6 @@
       unifi = tracedRoute ["unifi"] (proxyWithSelfSignedTlsConfig "https://192.168.1.1");
       synology = tracedRoute ["synology" "nas"] (proxyWithSelfSignedTlsConfig "https://${cfg.topology.nas.ip}:5001");
       brother = tracedRoute ["brother"] (proxyConfig "192.168.1.28");
-      syncthing = tracedRoute ["syncthing"] (proxyConfig caddyCfg.syncthingUpstream);
       tubearchivist = tracedRoute ["tubearchivist"] tubeArchivistProxy;
       homeassistant = tracedRoute ["homeassistant" "ha"] homeAssistantProxyConfig;
     }
@@ -316,12 +314,6 @@ in {
       type = lib.types.str;
       default = "michael@vessia.net";
       description = "Contact email for ACME / Let's Encrypt certificate registration.";
-    };
-
-    syncthingUpstream = lib.mkOption {
-      type = lib.types.str;
-      default = "127.0.0.1:${toString cfg.topology.services.syncthing.uiPort}";
-      description = "Syncthing web interface upstream.";
     };
 
     homeAssistantUpstream = lib.mkOption {

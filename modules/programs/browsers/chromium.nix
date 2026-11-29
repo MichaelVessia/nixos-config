@@ -8,7 +8,7 @@
   programs.chromium = lib.mkIf pkgs.stdenv.isLinux {
     enable = true;
     extensions = [
-      {id = "cnjifjpddelmedmihgijeibhnjfabmlf";} # Obsidian Web Clipper
+      {id = "ofoiklieachadcaeffficgjaajojpkpi";} # Trilium Web Clipper
       {id = "nngceckbapebfimnlniiiahkandclblb";} # Bitwarden
       {id = "eimadpbcbfnmbkopoojfekhnkhdbieeh";} # Dark Reader
       {id = "imfcckkmcklambpijbgcebggegggkgla";} # Monarch Money

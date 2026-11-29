@@ -34,12 +34,7 @@
     "pstack-sync"
   ];
 
-  # Agents write notes to a local work vault. Syncthing does not run here, so
-  # the notes stay on this machine.
-  vaults = {
-    deviceName = "dev-machine";
-    profile = "work";
-  };
+  vaults.profile = "work";
 
   # shell.nix defaults to nvim, which comes from nvf. NixOS installs nano.
   home.sessionVariables = {

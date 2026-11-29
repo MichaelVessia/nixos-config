@@ -50,7 +50,6 @@
   };
 
   networking.firewall.interfaces.tailscale0 = {
-    allowedTCPPorts = [22000];
     # mosh sessions survive foundry stalls and client network changes.
     allowedUDPPortRanges = [
       {

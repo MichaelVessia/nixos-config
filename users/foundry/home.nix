@@ -16,16 +16,12 @@
     ../../modules/programs/zellij.nix
     ../../modules/programs/ssh.nix
     ../../modules/programs/vaults.nix
-    ../../modules/programs/syncthing.nix
     ../../modules/programs/t3.nix
     ../../modules/programs/worktrunk.nix
     ../../modules/secrets/foundry.nix
   ];
 
-  vaults = {
-    deviceName = "foundry";
-    profile = "work";
-  };
+  vaults.profile = "work";
 
   # EC2 Dev Machine. Only flomac and foundry may reach it.
   programs.ssh.matchBlocks."dev-machine" = {
