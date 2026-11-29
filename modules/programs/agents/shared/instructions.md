@@ -88,7 +88,19 @@
 - Opening a PR alone does not authorize indefinite monitoring. An agreed request
   to finish a migration or make its PRs merge-ready does not need a babysit keyword.
 
-# Obsidian Vault
+# Notes
+
+- Use Trilium for note searches, captures, and updates. Search the personal
+  Executor for the Trilium tools. Use the signed-in user's account.
+- The three top-level notes are Brain (reviewed general knowledge), FloSports
+  (work), and Private (personal). Search the intended tree for an existing
+  note before creating one. Read back the result and link to the note.
+- If an Executor cannot reach Trilium, report which connection failed. Ask
+  before saving a new note in an old vault, so there is one current copy.
+
+## Explicit Obsidian requests
+
+Use these rules when the user specifically requests a local vault or its files.
 
 - Use `~/vaults/brain` for reviewed general knowledge shared across work and
   personal devices. Do not put work details or private information there.
@@ -101,6 +113,3 @@
   before creating or updating any note. Do not save to a default vault first.
 - If a requested brain note contains work or private details, ask what to remove
   or which restricted vault to use before saving.
-- Update the appropriate vault when work reveals durable context, decisions,
-  people context, or reusable notes. Keep uncertain notes in the restricted
-  vault until the user reviews them.
