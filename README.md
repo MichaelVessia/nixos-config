@@ -396,7 +396,7 @@ nix develop  # auto-installs via shellHook
 
 Use [Trilium](https://notes.home.vessia.net) for notes. In Chromium, use the
 Trilium Web Clipper to save a page to Brain → Clippings. Each browser profile
-needs its own connection to the server.
+needs its own connection to the server. Use the same clipper to save X posts.
 
 The original Obsidian vaults remain on disk. Local capture tools can still write
 to these vaults. The fleet configuration no longer shares them with Syncthing.

@@ -12,14 +12,16 @@ Bookmarks table and saved searches by bookmark type. Other Base definitions
 still need conversion if their views are needed.
 
 The personal Executor account passed a note creation and search check.
-FloSports Executor could not reach the private MCP endpoint. Chromium Web Clipper saves pages under Brain → Clippings. File-based
-capture tools still write to local Obsidian vaults. These edits do not reach
-Trilium.
+FloSports Executor could not reach the private MCP endpoint. Use Chromium Web
+Clipper to save pages and X posts under Brain → Clippings. The automatic X
+capture service is retired.
 
 Syncthing was stopped on Hearth, Framework13, Forge, and Foundry. The Nix
 configuration removes the service on the next activation. Flomac and Pixel 7
 still need a device check. The legacy Obsidian folder on Hearth matched the
 Framework13 copy. Restic snapshot `ccc334b7` includes the Hearth folder.
+Private → Legacy Obsidian contains the 1,142 files whose content did not
+match any file in the three imported vaults.
 
 The homelab Restic repository contains the source archives, manifests, and a
 Trilium database backup. A test restore passed SQLite's integrity check and

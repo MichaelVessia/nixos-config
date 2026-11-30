@@ -12,7 +12,6 @@ usage() {
     echo "Usage: update-flake-input <input-name> [-s service-name]"
     echo ""
     echo "Examples:"
-    echo "  update-flake-input x-to-obsidian -s x-to-obsidian"
     echo "  update-flake-input nixpkgs"
     exit 1
 }
