@@ -92,6 +92,8 @@
 
 - Use Trilium for note searches, captures, and updates. Search the personal
   Executor for the Trilium tools. Use the signed-in user's account.
+- For recall, capture, and work logs, follow the Trilium guide.
+  [How to use these notes](https://notes.home.vessia.net/#root/sddawTHtGUn5)
 - Use Projects for active work with an outcome, Areas for ongoing responsibilities,
   Resources for bookmarks and references, and Archives for past work.
 - Search by subject across PARA. Use the General, FloSports, or Personal context
