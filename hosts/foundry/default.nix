@@ -16,6 +16,10 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   networking.hostName = "foundry";
+  networking.hosts."100.97.48.31" = [
+    "notes.home.vessia.net"
+    "auth.home.vessia.net"
+  ];
   networking.networkmanager.enable = true;
   time.timeZone = "America/New_York";
   i18n.defaultLocale = "en_US.UTF-8";
