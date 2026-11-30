@@ -135,14 +135,6 @@
     ''}
     ${body}
   '';
-  proxyWithSelfSignedTlsConfig = upstream: ''
-    reverse_proxy ${upstream} {
-      transport http {
-        dial_timeout 15s
-        tls_insecure_skip_verify
-      }
-    }
-  '';
   homeAssistantProxyConfig = ''
     reverse_proxy ${caddyCfg.homeAssistantUpstream} {
       header_up -X-Forwarded-For
@@ -233,7 +225,14 @@
           }
         }
       '';
-      synology = tracedRoute ["synology" "nas"] (proxyWithSelfSignedTlsConfig "https://${cfg.topology.nas.ip}:5001");
+      synology = tracedRoute ["synology" "nas"] ''
+        reverse_proxy https://${cfg.topology.nas.ip}:5001 {
+          transport http {
+            dial_timeout 15s
+            tls_server_name vessia.synology.me
+          }
+        }
+      '';
       brother = tracedRoute ["brother"] (proxyConfig "192.168.1.28");
       tubearchivist = tracedRoute ["tubearchivist"] tubeArchivistProxy;
       homeassistant = tracedRoute ["homeassistant" "ha"] homeAssistantProxyConfig;

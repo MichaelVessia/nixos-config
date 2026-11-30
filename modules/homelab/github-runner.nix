@@ -10,12 +10,6 @@ in {
   options.homelab.githubRunner = {
     enable = lib.mkEnableOption "self-hosted GitHub Actions runner for homelab-apps";
 
-    url = lib.mkOption {
-      type = lib.types.str;
-      default = "https://github.com/MichaelVessia/homelab-apps";
-      description = "GitHub repository URL to register the runner against.";
-    };
-
     name = lib.mkOption {
       type = lib.types.str;
       default = "hearth";
@@ -32,28 +26,56 @@ in {
 
     services.github-runners.homelab-apps = {
       enable = true;
-      url = runnerCfg.url;
+      url = "https://github.com/MichaelVessia/homelab-apps";
       name = runnerCfg.name;
       replace = true;
       extraLabels = [runnerCfg.name];
       tokenFile = config.sops.secrets.homelab_github_runner_token.path;
-      extraPackages = with pkgs; [
-        bun
-        curl
-        docker
-        jq
-        nodejs
-      ];
+      extraPackages = [pkgs.socat];
       serviceOverrides = {
-        # Disable user namespace remapping so SupplementaryGroups = ["docker"] can access /run/docker.sock.
         PrivateUsers = false;
-        SupplementaryGroups = ["docker"];
-        ReadWritePaths = ["/run/docker.sock"];
-        # Standard 0022 umask so Docker image COPY steps keep built assets readable by non-root container users.
-        UMask = "0022";
+        SupplementaryGroups = ["homelab-deploy-trigger"];
+        InaccessiblePaths = ["-/run/docker.sock"];
       };
     };
 
-    systemd.services.github-runner-homelab-apps.after = ["docker.service"];
+    users.groups.homelab-deploy-trigger = {};
+    sops.secrets.homelab_deploy_age_identity.sopsFile = cfg.backups.sopsFile;
+
+    systemd.sockets.homelab-deploy = {
+      wantedBy = ["sockets.target"];
+      socketConfig = {
+        ListenStream = "/run/homelab-deploy.sock";
+        SocketMode = "0660";
+        SocketGroup = "homelab-deploy-trigger";
+        Accept = true;
+        MaxConnections = 2;
+      };
+    };
+
+    systemd.services."homelab-deploy@" = {
+      after = ["docker.service"];
+      requires = ["docker.service"];
+      serviceConfig = {
+        ExecStart = lib.getExe (pkgs.writeShellApplication {
+          name = "deploy-homelab-release";
+          runtimeInputs = with pkgs; [age bun coreutils docker gh git gnutar gzip jq nodejs unzip util-linux];
+          text = builtins.readFile ./deploy-release.sh;
+        });
+        StandardInput = "socket";
+        StandardOutput = "socket";
+        StandardError = "journal";
+        DynamicUser = true;
+        User = "homelab-deploy";
+        SupplementaryGroups = ["docker"];
+        StateDirectory = "homelab-deploy";
+        StateDirectoryMode = "0700";
+        PrivateTmp = true;
+        ProtectHome = true;
+        RuntimeMaxSec = "18min";
+        UMask = "0022";
+        LoadCredential = "identity:${config.sops.secrets.homelab_deploy_age_identity.path}";
+      };
+    };
   };
 }
