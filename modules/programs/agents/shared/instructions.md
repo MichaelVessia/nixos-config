@@ -97,9 +97,8 @@
 - Use Projects for active work with an outcome, Areas for ongoing responsibilities,
   Resources for bookmarks and references, and Archives for past work.
 - Search and file notes by subject across PARA. Use FloSports for work notes.
-  General and Personal labels record earlier locations. Check the canonicalNote
-  relation on a legacy copy. Update
-  the current note and link to it after checking the result.
+  General and Personal labels record earlier locations. Update the current note,
+  check the result, and link to it.
 - If an Executor cannot reach Trilium, report which connection failed. Ask
   before saving a new note in an old vault, so there is one current copy.
 
