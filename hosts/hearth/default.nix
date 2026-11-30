@@ -140,6 +140,28 @@ in {
     };
   };
 
+  # Keep the notes and Pocket ID origins on a separate tailnet listener.
+  services.caddy.virtualHosts."https://:8443".extraConfig = let
+    domain = config.homelab.caddy.publicDomain;
+    cert = config.security.acme.certs.${domain}.directory;
+    services = config.homelab.topology.services;
+  in ''
+    bind 127.0.0.1
+    tls ${cert}/fullchain.pem ${cert}/key.pem
+    @notes host notes.${domain}
+    handle @notes {
+      reverse_proxy 127.0.0.1:${toString services.trilium.port}
+    }
+    @auth host auth.${domain}
+    handle @auth {
+      reverse_proxy 127.0.0.1:${toString services.pocketId.port}
+    }
+    handle {
+      respond 404
+    }
+  '';
+  systemd.services.homelab-tailscale-serve.serviceConfig.ExecStartPost = "${lib.getExe config.services.tailscale.package} serve --bg --tcp=443 tcp://127.0.0.1:8443";
+
   environment.enableAllTerminfo = true;
   environment.systemPackages = with pkgs; [btrfs-progs curl git jq nano rsync vim];
 
