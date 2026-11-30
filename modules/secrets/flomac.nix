@@ -20,6 +20,9 @@
     secrets.dd_telemetry_api_key = {};
     secrets.rootly_api_key = {};
     secrets.cliproxyapi_access_key.sopsFile = ../../secrets/cliproxy.yaml;
+    # Trilium ETAPI token for agents. It has full access to the personal notes, so
+    # sops-nix-env does not export it; read the file when calling Trilium.
+    secrets.trilium_etapi_token = {};
   };
 
   home.activation.sopsNixLogDirectory = lib.hm.dag.entryBefore ["sops-nix"] ''
