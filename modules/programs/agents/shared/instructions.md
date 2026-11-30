@@ -92,6 +92,12 @@
 
 - Use Trilium for note searches, captures, and updates. Search the personal
   Executor for the Trilium tools. Use the signed-in user's account.
+- On flomac, the personal Executor is not available. Call the Trilium ETAPI
+  (`https://notes.home.vessia.net/etapi/`) and send the content of
+  `~/.config/sops-nix/secrets/trilium_etapi_token` as the `Authorization`
+  header. Read the file only for the call. Never print or log the token.
+- On dev-machine and other cloud hosts, do not use Trilium. Give the note text
+  to the user.
 - For recall, capture, and work logs, follow the Trilium guide.
   [How to use these notes](https://notes.home.vessia.net/#root/sddawTHtGUn5)
 - Use Projects for active work with an outcome, Areas for ongoing responsibilities,
