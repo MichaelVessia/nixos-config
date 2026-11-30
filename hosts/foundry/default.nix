@@ -17,6 +17,10 @@
 
   networking.hostName = "foundry";
   networking.hosts."100.97.48.31" = [
+    "home.vessia.net"
+    "homepage.home.vessia.net"
+    "maple.home.vessia.net"
+    "login.home.vessia.net"
     "notes.home.vessia.net"
     "auth.home.vessia.net"
   ];

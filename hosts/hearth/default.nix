@@ -140,7 +140,7 @@ in {
     };
   };
 
-  # Keep the notes and Pocket ID origins on a separate tailnet listener.
+  # Serve only the work apps and their sign-in pages on the tailnet listener.
   services.caddy.virtualHosts."https://:8443".extraConfig = let
     domain = config.homelab.caddy.publicDomain;
     cert = config.security.acme.certs.${domain}.directory;
@@ -148,6 +148,27 @@ in {
   in ''
     bind 127.0.0.1
     tls ${cert}/fullchain.pem ${cert}/key.pem
+    @homepage host ${domain} homepage.${domain}
+    handle @homepage {
+      reverse_proxy 127.0.0.1:${toString services.homepage.port}
+    }
+    @maple host maple.${domain}
+    handle @maple {
+      route {
+        @ingest path /v1/metrics /v1/logs /v1/traces
+        respond @ingest 403
+        reverse_proxy https://${config.homelab.hostIp} {
+          header_up Host maple.${domain}
+          transport http {
+            tls_server_name maple.${domain}
+          }
+        }
+      }
+    }
+    @login host login.${domain}
+    handle @login {
+      reverse_proxy 127.0.0.1:${toString services.tinyauth.port}
+    }
     @notes host notes.${domain}
     handle @notes {
       reverse_proxy 127.0.0.1:${toString services.trilium.port}
