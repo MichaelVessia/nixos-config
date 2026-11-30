@@ -395,7 +395,7 @@ nix develop  # auto-installs via shellHook
 ## Notes
 
 Use [Trilium](https://notes.home.vessia.net) for notes. In Chromium, use the
-Trilium Web Clipper to save a page to Resources → General → Clippings. Each browser profile
+Trilium Web Clipper to save a page to Resources → Clippings. Each browser profile
 needs its own connection to the server. Use the same clipper to save X posts.
 
 The original Obsidian vaults remain on disk. Local capture tools can still write

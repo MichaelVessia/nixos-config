@@ -96,8 +96,9 @@
   [How to use these notes](https://notes.home.vessia.net/#root/sddawTHtGUn5)
 - Use Projects for active work with an outcome, Areas for ongoing responsibilities,
   Resources for bookmarks and references, and Archives for past work.
-- Search by subject across PARA. Use the General, FloSports, or Personal context
-  to narrow results. Check the canonicalNote relation on a legacy copy. Update
+- Search and file notes by subject across PARA. Use FloSports for work notes.
+  General and Personal labels record earlier locations. Check the canonicalNote
+  relation on a legacy copy. Update
   the current note and link to it after checking the result.
 - If an Executor cannot reach Trilium, report which connection failed. Ask
   before saving a new note in an old vault, so there is one current copy.

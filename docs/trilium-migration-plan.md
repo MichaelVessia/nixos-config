@@ -13,7 +13,7 @@ still need conversion if their views are needed.
 
 The personal Executor account passed a note creation and search check.
 FloSports Executor could not reach the private MCP endpoint. Use Chromium Web
-Clipper to save pages and X posts under Resources → General → Clippings. The automatic X
+Clipper to save pages and X posts under Resources → Clippings. The automatic X
 capture service is retired.
 
 Syncthing was stopped on Hearth, Framework13, Forge, and Foundry. The Nix
