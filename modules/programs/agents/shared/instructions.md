@@ -92,9 +92,11 @@
 
 - Use Trilium for note searches, captures, and updates. Search the personal
   Executor for the Trilium tools. Use the signed-in user's account.
-- The three top-level notes are Brain (reviewed general knowledge), FloSports
-  (work), and Private (personal). Search the intended tree for an existing
-  note before creating one. Read back the result and link to the note.
+- Use Projects for active work with an outcome, Areas for ongoing responsibilities,
+  Resources for bookmarks and references, and Archives for past work.
+- Search by subject across PARA. Use the General, FloSports, or Personal context
+  to narrow results. Check the canonicalNote relation on a legacy copy. Update
+  the current note and link to it after checking the result.
 - If an Executor cannot reach Trilium, report which connection failed. Ask
   before saving a new note in an old vault, so there is one current copy.
 

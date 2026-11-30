@@ -1,6 +1,6 @@
 # Move the three Obsidian vaults to Trilium
 
-Run one Trilium server on hearth. Use a browser on personal and Flo devices. Connect both Executors to the same notes through Trilium's built-in MCP server. Use Brain, FloSports, and Private as top-level notes for organization. Both agents can search and edit all three. Browser access avoids a full desktop database on Flo devices. Content an agent retrieves can still enter a work transcript.
+Run one Trilium server on hearth. Use a browser on personal and Flo devices. Connect both Executors to the same notes through Trilium's built-in MCP server. The original import used Brain, FloSports, and Private. The current top-level notes are Projects, Areas, Resources, and Archives. Both agents can search and edit all three. Browser access avoids a full desktop database on Flo devices. Content an agent retrieves can still enter a work transcript.
 
 ## Migration status, 2026-11-29
 
@@ -13,14 +13,14 @@ still need conversion if their views are needed.
 
 The personal Executor account passed a note creation and search check.
 FloSports Executor could not reach the private MCP endpoint. Use Chromium Web
-Clipper to save pages and X posts under Brain → Clippings. The automatic X
+Clipper to save pages and X posts under Resources → General → Clippings. The automatic X
 capture service is retired.
 
 Syncthing was stopped on Hearth, Framework13, Forge, and Foundry. The Nix
 configuration removes the service on the next activation. Flomac and Pixel 7
 still need a device check. The legacy Obsidian folder on Hearth matched the
 Framework13 copy. Restic snapshot `ccc334b7` includes the Hearth folder.
-Private → Legacy Obsidian contains the 1,142 files whose content did not
+The original Legacy Obsidian import contained the 1,142 files whose content did not
 match any file in the three imported vaults.
 
 The homelab Restic repository contains the source archives, manifests, and a
