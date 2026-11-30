@@ -12,6 +12,7 @@
   ];
 in {
   imports = [
+    ../../modules/ssh-server.nix
     ./hardware-configuration.nix
     ./disko.nix
     ./music-assistant.nix
@@ -68,11 +69,7 @@ in {
 
   services.openssh = {
     enable = true;
-    settings = {
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      PermitRootLogin = "prohibit-password";
-    };
+    settings.PermitRootLogin = "prohibit-password";
   };
 
   users.users.root.openssh.authorizedKeys.keys = personalSshKeys;

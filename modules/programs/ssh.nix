@@ -3,7 +3,9 @@
   config,
   pkgs,
   ...
-}: {
+}: let
+  algorithms = import ../ssh-algorithms.nix;
+in {
   # SSH configuration
   programs.ssh = {
     enable = true;
@@ -17,6 +19,14 @@
         serverAliveCountMax = 3;
         extraOptions = {
           AddKeysToAgent = "yes";
+        };
+      };
+      "managed-nixos" = {
+        host = "dev-machine forge foundry framework13 hearth sentinel";
+        extraOptions = {
+          HostKeyAlgorithms = algorithms.signature;
+          PubkeyAcceptedAlgorithms = algorithms.signature;
+          KexAlgorithms = lib.concatStringsSep "," algorithms.keyExchange;
         };
       };
       "github.com" = {

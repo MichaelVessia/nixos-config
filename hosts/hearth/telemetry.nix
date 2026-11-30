@@ -18,7 +18,7 @@
     unifi.defaults = {
       url = "https://${topology.network.gateway}";
       hash_pii = true;
-      ssl_cert_paths = [./unifi.crt];
+      ssl_cert_paths = [../../modules/homelab/unifi.crt];
       timeout = "10s";
     };
     prometheus.http_listen = unpollerTarget;

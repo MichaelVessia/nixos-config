@@ -7,17 +7,15 @@
   username,
   ...
 }: {
-  imports = ["${modulesPath}/virtualisation/amazon-image.nix"];
+  imports = [
+    "${modulesPath}/virtualisation/amazon-image.nix"
+    ../../modules/ssh-server.nix
+  ];
 
   networking.hostName = "dev-machine";
   # Docker veth link-local routes can capture EC2 metadata traffic.
   networking.dhcpcd.denyInterfaces = ["veth*"];
   time.timeZone = "America/New_York";
-
-  services.openssh.settings = {
-    PasswordAuthentication = false;
-    KbdInteractiveAuthentication = false;
-  };
 
   users.users.${username} = {
     isNormalUser = true;
@@ -45,7 +43,6 @@
       "--exit-node-allow-lan-access"
     ];
   };
-  networking.firewall.trustedInterfaces = ["tailscale0"];
 
   # Metadata belongs to this instance, even when an exit node owns the default route.
   systemd.services.ec2-metadata-route = {

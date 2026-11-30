@@ -5,6 +5,7 @@
   ...
 }: {
   imports = [
+    ../../modules/ssh-server.nix
     ./hardware-configuration.nix
     ../../modules/homelab-ca/nixos.nix
     ../../modules/agent-memory.nix
@@ -21,11 +22,7 @@
 
   services.openssh = {
     enable = true;
-    settings = {
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      PermitRootLogin = "prohibit-password";
-    };
+    settings.PermitRootLogin = "prohibit-password";
   };
 
   # deploy-rs logs in as root from the machines in this node's deploy groups.

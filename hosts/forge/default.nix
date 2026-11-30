@@ -12,6 +12,7 @@
   };
 in {
   imports = [
+    ../../modules/ssh-server.nix
     ./hardware-configuration.nix
     ../../modules/desktop-system.nix
     ../../modules/agent-memory.nix
@@ -27,7 +28,12 @@ in {
 
   services.openssh = {
     enable = true;
+    openFirewall = false;
     settings.PermitRootLogin = "prohibit-password";
+  };
+  networking.firewall.interfaces = {
+    enp5s0.allowedTCPPorts = [22];
+    tailscale0.allowedTCPPorts = [22];
   };
   # deploy-rs logs in as root from the machines in this node's deploy groups.
   users.users.root.openssh.authorizedKeys.keys = [

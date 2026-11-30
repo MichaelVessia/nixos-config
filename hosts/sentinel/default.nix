@@ -44,6 +44,8 @@
     };
   });
 in {
+  imports = [../../modules/ssh-server.nix];
+
   # The AArch64 NixOS kernel includes the Pi 3B drivers and device tree.
   boot.kernelPackages = pkgs.linuxPackages_6_12;
   hardware.deviceTree = {
@@ -98,11 +100,7 @@ in {
   ];
   services.openssh = {
     enable = true;
-    settings = {
-      PermitRootLogin = "forced-commands-only";
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-    };
+    settings.PermitRootLogin = "forced-commands-only";
   };
 
   # Deploy from framework13 without copying the nixpkgs source to the Pi.

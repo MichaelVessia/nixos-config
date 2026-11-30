@@ -4,6 +4,7 @@
   ...
 }: {
   imports = [
+    ../../modules/ssh-server.nix
     ./hardware-configuration.nix
     ../../modules/desktop-system.nix
     ../../modules/host-metrics.nix
@@ -18,11 +19,7 @@
   services.openssh = {
     enable = true;
     openFirewall = false;
-    settings = {
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      PermitRootLogin = "prohibit-password";
-    };
+    settings.PermitRootLogin = "prohibit-password";
   };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [22];
   users.users.michaelvessia.openssh.authorizedKeys.keys = [

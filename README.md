@@ -153,8 +153,8 @@ agent modules without importing the desktop package collection.
 Keep the repository at `/home/michaelvessia/nixos-config`: agent settings use writable
 links into that checkout. Agent OAuth credentials and private GitHub access
 must be authorized separately; no private credentials are copied automatically.
-SSH accepts the configured Framework and Mac public keys; password and root
-SSH logins are disabled. Sudo still requires the user's password. The `michaelvessia`
+SSH accepts the configured Framework and Mac Ed25519 keys for both the login
+user and root. Deploy-rs uses root. SSH password login is disabled. Sudo still requires the user's password. The `michaelvessia`
 user is trusted by Nix, like the existing dev host's admin user.
 
 Foundry includes the Google Cloud CLI. After rebuilding, sign in as the

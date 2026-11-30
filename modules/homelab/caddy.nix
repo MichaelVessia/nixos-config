@@ -224,7 +224,15 @@
       adguard = tracedRoute ["adguard"] (proxyConfig "127.0.0.1:${toString services.adguard.port}");
       pocket-id = tracedRoute ["auth"] (proxyConfig "127.0.0.1:${toString services.pocketId.port}");
       tinyauth = tracedRoute ["login"] (proxyConfig "127.0.0.1:${toString services.tinyauth.port}");
-      unifi = tracedRoute ["unifi"] (proxyWithSelfSignedTlsConfig "https://192.168.1.1");
+      unifi = tracedRoute ["unifi"] ''
+        reverse_proxy https://192.168.1.1 {
+          transport http {
+            dial_timeout 15s
+            tls_server_name unifi.local
+            tls_trust_pool file ${./unifi.crt}
+          }
+        }
+      '';
       synology = tracedRoute ["synology" "nas"] (proxyWithSelfSignedTlsConfig "https://${cfg.topology.nas.ip}:5001");
       brother = tracedRoute ["brother"] (proxyConfig "192.168.1.28");
       tubearchivist = tracedRoute ["tubearchivist"] tubeArchivistProxy;
