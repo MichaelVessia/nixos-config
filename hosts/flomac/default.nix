@@ -1,5 +1,6 @@
 {
   config,
+  lib,
   pkgs,
   username,
   ...
@@ -256,6 +257,26 @@ in {
   # Tailscale MagicDNS is the default resolver and does not know .lan names.
   environment.etc."resolver/lan".text = ''
     nameserver 192.168.1.200
+  '';
+
+  # Reach the work apps through Hearth's tailnet endpoint, as Foundry does. Public DNS
+  # gives their LAN address, which flomac cannot reach. nix-darwin has no
+  # networking.hosts, so activation keeps one marked line in /etc/hosts.
+  system.activationScripts.postActivation.text = let
+    marker = "# nixos-config: hearth work endpoint";
+    names = lib.concatStringsSep " " [
+      "home.vessia.net"
+      "homepage.home.vessia.net"
+      "maple.home.vessia.net"
+      "login.home.vessia.net"
+      "notes.home.vessia.net"
+      "auth.home.vessia.net"
+    ];
+  in ''
+    /usr/bin/sed -i "" '/${marker}$/d' /etc/hosts
+    echo "100.97.48.31 ${names} ${marker}" >> /etc/hosts
+    /usr/bin/dscacheutil -flushcache
+    /usr/bin/killall -HUP mDNSResponder || true
   '';
 
   # Environment variables
