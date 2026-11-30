@@ -229,7 +229,8 @@
         reverse_proxy https://${cfg.topology.nas.ip}:5001 {
           transport http {
             dial_timeout 15s
-            tls_server_name vessia.synology.me
+            tls_server_name nas.lan
+            tls_trust_pool file ${../homelab-ca/caddy-local-root.crt}
           }
         }
       '';
