@@ -400,6 +400,12 @@ in {
           mode = "0400";
           restartUnits = ["caddy.service"];
         };
+        homelab_caddy_local_intermediate_key = {
+          sopsFile = cfg.backups.sopsFile;
+          owner = config.services.caddy.user;
+          mode = "0400";
+          restartUnits = ["caddy.service"];
+        };
       }
       // lib.optionalAttrs hasPublicDomain {
         homelab_maple_env.restartUnits = ["caddy.service"];
@@ -477,6 +483,10 @@ in {
             root {
               cert ${../homelab-ca/caddy-local-root.crt}
               key ${config.sops.secrets.homelab_caddy_local_root_key.path}
+            }
+            intermediate {
+              cert ${../homelab-ca/caddy-local-intermediate.crt}
+              key ${config.sops.secrets.homelab_caddy_local_intermediate_key.path}
             }
           }
         }

@@ -14,6 +14,7 @@
         "user_rules", "clients", "querylog", "statistics"
       ])' /var/lib/AdGuardHome/AdGuardHome.yaml |
         ssh -T -F /dev/null -o BatchMode=yes -o ConnectTimeout=10 \
+          -o HostKeyAlgorithms=ssh-mldsa44-ed25519 -o PubkeyAcceptedAlgorithms=ssh-mldsa44-ed25519 \
           -o StrictHostKeyChecking=yes -o UserKnownHostsFile=${../sentinel/ssh-known-hosts} \
           -i "$CREDENTIALS_DIRECTORY/ssh-key" root@192.168.1.37
     '';

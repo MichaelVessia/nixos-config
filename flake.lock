@@ -558,11 +558,11 @@
     "nixos-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796308653,
-        "narHash": "sha256-Q8G6NBhLgIC2kr9O8IeQgkL4hoHE2z6+V2dwSlAGIW0=",
+        "lastModified": 1796317163,
+        "narHash": "sha256-PUNpy6J27gHTkqtS6HvNaKeD+zViUrYdFXBQvAUSmiQ=",
         "ref": "main",
-        "rev": "ffebf4c36eac2ad196cef1979a9b7f32fc9cdd3e",
-        "revCount": 1,
+        "rev": "e00530799d8d53a746da82b3d0acad0887a9a6c3",
+        "revCount": 2,
         "type": "git",
         "url": "ssh://git@github.com/MichaelVessia/nixos-secrets.git"
       },
