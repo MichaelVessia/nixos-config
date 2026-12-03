@@ -54,8 +54,6 @@ in {
 
       [ -f "$SECRETS_DIR/paperless_url" ] && export PAPERLESS_URL="$(cat "$SECRETS_DIR/paperless_url")"
       [ -f "$SECRETS_DIR/paperless_token" ] && export PAPERLESS_TOKEN="$(cat "$SECRETS_DIR/paperless_token")"
-      [ -f "$SECRETS_DIR/fmcal_username" ] && export FMCAL_USERNAME="$(cat "$SECRETS_DIR/fmcal_username")"
-      [ -f "$SECRETS_DIR/fmcal_password" ] && export FMCAL_PASSWORD="$(cat "$SECRETS_DIR/fmcal_password")"
       [ -f "$SECRETS_DIR/hass_server" ] && export HASS_SERVER="$(cat "$SECRETS_DIR/hass_server")"
       [ -f "$SECRETS_DIR/hass_token" ] && export HASS_TOKEN="$(cat "$SECRETS_DIR/hass_token")"
       [ -f "$SECRETS_DIR/freshrss_api_user" ] && export FRESHRSS_API_USER="$(cat "$SECRETS_DIR/freshrss_api_user")"

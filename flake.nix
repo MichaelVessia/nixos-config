@@ -42,7 +42,6 @@
       url = "github:AvengeMedia/DankMaterialShell/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    fmcal.url = "github:MichaelVessia/fmcal";
     # Hex builds Linux only; flomac installs the Homebrew cask.
     hex = {
       url = "github:anomalyco/hex";

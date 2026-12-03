@@ -22,7 +22,6 @@
     ./vaults.nix
     ./transcribe.nix
     ./worktrunk.nix
-    ./fmcal.nix
     ./paperless-cli.nix
     ./hass-cli.nix
     ./kuma-cli.nix
