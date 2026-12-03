@@ -11,7 +11,6 @@
     ../../modules/programs/agents
     ../../modules/programs/gcloud.nix
     ../../modules/programs/hex
-    ../../modules/programs/pup.nix
     ../../modules/secrets/flomac.nix
   ];
 

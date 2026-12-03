@@ -68,8 +68,6 @@ in {
       [ -f "$SECRETS_DIR/unifi_api_key" ] && export UNIFI_API_KEY="$(cat "$SECRETS_DIR/unifi_api_key")"
       [ -f "$SECRETS_DIR/flocasts_npm_token" ] && export FLOCASTS_NPM_TOKEN="$(cat "$SECRETS_DIR/flocasts_npm_token")"
       [ -f "$SECRETS_DIR/github_token" ] && export GITHUB_TOKEN="$(cat "$SECRETS_DIR/github_token")"
-      [ -f "$SECRETS_DIR/dd_app_key" ] && export DD_APP_KEY="$(cat "$SECRETS_DIR/dd_app_key")"
-      [ -f "$SECRETS_DIR/dd_api_key" ] && export DD_API_KEY="$(cat "$SECRETS_DIR/dd_api_key")"
 
       # AI agent telemetry -> Datadog (shared key for Claude Code + Codex)
       if [ -f "$SECRETS_DIR/dd_telemetry_api_key" ]; then
