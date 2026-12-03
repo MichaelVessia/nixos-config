@@ -1,10 +1,9 @@
 # When the CLIProxyAPI hub is enabled, Codex routes requests through the hub
-# and configures work MCP servers (Figma, FloSports Executor) and Datadog
-# telemetry.
+# and configures work MCP servers (Figma, FloSports Executor).
 #
 # On personal hosts (cliproxyHub.enable = false), Codex authenticates directly
-# to OpenAI (`codex login`), skips the hub provider, work MCP servers, and
-# Datadog telemetry, and keeps only personal MCP entries (Executor).
+# to OpenAI (`codex login`), skips the hub provider and work MCP servers,
+# and keeps only personal MCP entries (Executor).
 {
   config,
   lib,
@@ -67,28 +66,6 @@
         auth = {
           command = "${pkgs.coreutils}/bin/cat";
           args = [hub.keyFile];
-        };
-      };
-      otel = {
-        environment = "dev";
-        log_user_prompt = false;
-        exporter = {
-          otlp-http = {
-            endpoint = "https://http-intake.logs.datadoghq.com/v1/logs";
-            protocol = "binary";
-            headers = {
-              "dd-api-key" = "$" + "{DD_TELEMETRY_API_KEY}";
-            };
-          };
-        };
-        trace_exporter = {
-          otlp-http = {
-            endpoint = "https://otlp.datadoghq.com/v1/traces";
-            protocol = "binary";
-            headers = {
-              "dd-api-key" = "$" + "{DD_TELEMETRY_API_KEY}";
-            };
-          };
         };
       };
     };

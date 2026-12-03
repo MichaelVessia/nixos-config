@@ -263,8 +263,8 @@ reads `~/.grok/AGENTS.md` and `~/.agents/skills`, and configures the personal
 `executor` MCP natively in `~/.grok/config.toml`. Cursor compatibility is off
 everywhere. On personal hosts (`cliproxyHub.enable = false`), Codex also
 authenticates directly (`codex login`) and configures only the personal
-`executor` MCP, skipping the CLIProxyAPI hub, work MCP servers
-(`executor-flosports`, `figma`), and work Datadog telemetry.
+`executor` MCP, skipping the CLIProxyAPI hub and work MCP servers
+(`executor-flosports`, `figma`).
 
 Claude and Codex use the Nix-pinned t3-pstack plugin. Activation installs it
 into their default and configured T3 homes. Personal skills remain separate.

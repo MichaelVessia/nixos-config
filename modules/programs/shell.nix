@@ -69,24 +69,6 @@ in {
       [ -f "$SECRETS_DIR/flocasts_npm_token" ] && export FLOCASTS_NPM_TOKEN="$(cat "$SECRETS_DIR/flocasts_npm_token")"
       [ -f "$SECRETS_DIR/github_token" ] && export GITHUB_TOKEN="$(cat "$SECRETS_DIR/github_token")"
 
-      # AI agent telemetry -> Datadog (shared key for Claude Code + Codex)
-      if [ -f "$SECRETS_DIR/dd_telemetry_api_key" ]; then
-        export DD_TELEMETRY_API_KEY="$(cat "$SECRETS_DIR/dd_telemetry_api_key")"
-        # Claude Code OTEL
-        export CLAUDE_CODE_ENABLE_TELEMETRY=1
-        export OTEL_LOGS_EXPORTER=otlp
-        export OTEL_EXPORTER_OTLP_LOGS_PROTOCOL="http/protobuf"
-        export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT="https://http-intake.logs.datadoghq.com/v1/logs"
-        export OTEL_EXPORTER_OTLP_HEADERS="dd-api-key=$DD_TELEMETRY_API_KEY"
-        export OTEL_METRICS_EXPORTER=otlp
-        export OTEL_EXPORTER_OTLP_METRICS_PROTOCOL="http/protobuf"
-        export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT="https://otlp.datadoghq.com/v1/metrics"
-        # Trace-specific OTLP vars for tools that honor per-signal endpoints
-        export OTEL_TRACES_EXPORTER=otlp
-        export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
-        export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="https://otlp.datadoghq.com/v1/traces"
-      fi
-
 
       # share [PORT] [DIR] — serve a directory over HTTP and expose it via a
       # Cloudflare quick tunnel. Defaults: port 8000, current directory.
