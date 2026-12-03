@@ -28,9 +28,8 @@ rec {
     nixos = [flomac.mldsa];
   };
 
-  # Kept until dev-machine is booted and generates an RSA 4096 key for flomac scrawl captures.
   devMachine = {
-    ed25519 = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKKPsNfyF8pIyySrN2eCurPPclGm+1XcP7nAYFPZCqfC michaelvessia@dev-machine";
-    darwin = [devMachine.ed25519];
+    rsa = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQCzBhtjBoPcIKSnp0hvlBJanCUAhePtMOxec8HmLbjqrYNESSQbspyl295AJhE76rH4c/m5azlMVfSVKxyn20uex3eTzz3gfEK42VPFDQeoM6pyrjnIXGog6bq8gn4YIXQMy9Ufur+QX1jtP+2qA1Zw6JlErbOcuXu+dRE4NiSwoqg/JugSxYCiEANduTQyYXQ482pUj8Sy6kDWHo9TNCGUF5SmW3d/+cvuXW24uhsQHnVrVRDHT6xZQSUn1VL6F823EvzagxG0qDdwShacbyqhw8BzcsVPR4d5pyrx4YpGCH/R5kw19JyBd3KVm5tnlRo3F83Iw2/NLaeAKCoyFt6nlOeizgZnTFhz8PloDn2CUs3ThkOOlY0hG7QKlTApx1LOcYfXqTWgWnB0rTO7xyETCX/HSrTngcT54sZAneaL3LRESpY0CkkojYkHvR1DZk6Qu/RAqu8Lm+qiE/twodsMloXPpCGFatxiTmoEJU34drb8hgLX5zUf96XSRx8nT1UCiflJAjb4hy59X9AGHDGus3A2gsMgIp26BWIU+DRmRYETJnz7brFobT4MjafqSugkmet+SLBMvuJKtSSWyL7L5+322bWubhOs5rxkZEDR6tk8Phc90itKYWCyv9/w7zADXTaSoOWC9Ipr10cIb3eG9zmihLWEwm9zYI1HcjQP2w== michaelvessia@dev-machine";
+    darwin = [devMachine.rsa];
   };
 }
