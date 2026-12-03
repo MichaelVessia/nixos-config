@@ -96,7 +96,6 @@ in {
   };
   security.sudo.wheelNeedsPassword = false;
   users.users.root.openssh.authorizedKeys.keys = [
-    ''restrict,from="192.168.1.200",command="${lib.getExe receivePolicy}" ${lib.strings.trim (builtins.readFile ./sync-key-pq.pub)}''
     ''restrict,from="192.168.1.200",command="${lib.getExe receivePolicy}" ${lib.strings.trim (builtins.readFile ./sync-key.pub)}''
   ];
   services.openssh = {
