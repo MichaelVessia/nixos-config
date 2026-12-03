@@ -6,6 +6,7 @@
   ...
 }: let
   homelabCa = ../../modules/homelab-ca/caddy-local-root.crt;
+  sshKeys = import ../../modules/ssh-keys.nix;
 in {
   # System-level nix-darwin configuration
   # Manages Homebrew and macOS system settings
@@ -108,6 +109,10 @@ in {
         sudo --user=${username} --set-home /opt/homebrew/bin/brew trust --tap nkzw-tech/tap >/dev/null
         sudo --user=${username} --set-home /opt/homebrew/bin/brew trust --tap stablyai/orca >/dev/null
       fi
+
+      # Remove the retired P-256 Caddy Local Authority root CA if still present.
+      /usr/bin/security delete-certificate -Z BE1AE9DFCB229622040B95A2F8917E4F2C92D57A \
+        /Library/Keychains/System.keychain >/dev/null 2>&1 || true
 
       # Trust the homelab Caddy CA for internal HTTPS services such as Maple.
       if ! /usr/bin/security verify-cert -c ${homelabCa} >/dev/null 2>&1; then
@@ -244,11 +249,10 @@ in {
   users.users.${username} = {
     name = username;
     home = "/Users/${username}";
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP8SJbl7L0SDb3HveKQNN+TAoyq9/aHFEBHm4mBGhfWG foundry"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINXfbQ30QBeY6SUElJIU3ZSXo5cdpNkfVfr1PrgdSwlc michaelvessia@forge"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKKPsNfyF8pIyySrN2eCurPPclGm+1XcP7nAYFPZCqfC michaelvessia@dev-machine"
-    ];
+    openssh.authorizedKeys.keys =
+      sshKeys.foundry.darwin
+      ++ sshKeys.forge.darwin
+      ++ sshKeys.devMachine.darwin;
   };
 
   # Set macOS hostname. IT MDM manages ComputerName and LocalHostName.
@@ -284,6 +288,7 @@ in {
     _1password-cli
     (callPackage ./namespace-devbox.nix {})
     coreutils # provides gtimeout, gdate, etc.
+    openssh # OpenSSH 10.6 for outbound ssh-mldsa44-ed25519 keys
     vim
   ];
 }

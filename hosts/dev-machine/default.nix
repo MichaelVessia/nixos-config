@@ -6,7 +6,9 @@
   pkgs,
   username,
   ...
-}: {
+}: let
+  sshKeys = import ../../modules/ssh-keys.nix;
+in {
   imports = [
     "${modulesPath}/virtualisation/amazon-image.nix"
     ../../modules/ssh-server.nix
@@ -22,10 +24,7 @@
     description = "Dev Machine user";
     extraGroups = ["wheel" "docker"];
     shell = pkgs.zsh;
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINhZQaY3xFx3zMord/MUJhPbHur1sVZDkJLNWz9XIZXU michael.vessia@flosports.tv"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP8SJbl7L0SDb3HveKQNN+TAoyq9/aHFEBHm4mBGhfWG foundry"
-    ];
+    openssh.authorizedKeys.keys = sshKeys.flomac.nixos ++ sshKeys.foundry.nixos;
   };
 
   # The user has no password, so sudo cannot ask for one.

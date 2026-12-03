@@ -16,6 +16,13 @@
     then config.security.acme.certs.${publicDomain}.directory
     else "";
   acmeTls = "tls ${acmeDir}/fullchain.pem ${acmeDir}/key.pem";
+  # Keep the retired P-256 CA scoped only to the Synology upstream until DSM's
+  # nas.lan certificate is re-issued under the new P-384 local root CA.
+  nasTrustPool = pkgs.writeText "nas-trust-pool.crt" (
+    builtins.readFile ../homelab-ca/caddy-local-root.crt
+    + "\n"
+    + builtins.readFile ./nas-legacy-ca.crt
+  );
   legacyAliasIps = lib.unique (map (alias: alias.ip) caddyCfg.legacyAliases);
   legacyAliasNatRules =
     lib.concatMap (alias: [
@@ -230,7 +237,7 @@
           transport http {
             dial_timeout 15s
             tls_server_name nas.lan
-            tls_trust_pool file ${../homelab-ca/caddy-local-root.crt}
+            tls_trust_pool file ${nasTrustPool}
           }
         }
       '';
@@ -385,14 +392,23 @@ in {
       }
     ];
 
-    sops.secrets = lib.mkIf hasPublicDomain {
-      homelab_maple_env.restartUnits = ["caddy.service"];
-      homelab_cloudflare_dns_env = {
-        sopsFile = cfg.backups.sopsFile;
-        owner = "root";
-        mode = "0400";
+    sops.secrets =
+      {
+        homelab_caddy_local_root_key = {
+          sopsFile = cfg.backups.sopsFile;
+          owner = config.services.caddy.user;
+          mode = "0400";
+          restartUnits = ["caddy.service"];
+        };
+      }
+      // lib.optionalAttrs hasPublicDomain {
+        homelab_maple_env.restartUnits = ["caddy.service"];
+        homelab_cloudflare_dns_env = {
+          sopsFile = cfg.backups.sopsFile;
+          owner = "root";
+          mode = "0400";
+        };
       };
-    };
 
     security.acme = lib.mkIf hasPublicDomain {
       acceptTerms = true;
@@ -400,6 +416,7 @@ in {
       certs.${publicDomain} = {
         domain = publicDomain;
         extraDomainNames = ["*.${publicDomain}"];
+        keyType = "ec384";
         dnsProvider = "cloudflare";
         dnsResolver = "1.1.1.1:53";
         environmentFile = config.sops.secrets.homelab_cloudflare_dns_env.path;
@@ -452,8 +469,17 @@ in {
       globalConfig = ''
         admin 127.0.0.1:${toString services.caddy.adminPort}
         default_bind ${cfg.hostIp}
+        key_type p384
         local_certs
         skip_install_trust
+        pki {
+          ca local {
+            root {
+              cert ${../homelab-ca/caddy-local-root.crt}
+              key ${config.sops.secrets.homelab_caddy_local_root_key.path}
+            }
+          }
+        }
       '';
       # Declare the HTTP listener so automatic HTTPS redirects use default_bind.
       extraConfig = ''

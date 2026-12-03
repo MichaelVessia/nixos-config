@@ -3,7 +3,10 @@
   pkgs,
   username,
   ...
-}: {
+}: let
+  sshKeys = import ../../modules/ssh-keys.nix;
+  authorizedKeys = sshKeys.framework13.nixos ++ sshKeys.flomac.nixos;
+in {
   imports = [
     ../../modules/ssh-server.nix
     ./hardware-configuration.nix
@@ -34,10 +37,7 @@
   };
 
   # deploy-rs logs in as root from the machines in this node's deploy groups.
-  users.users.root.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIObTdZXSO7j+J+1CKMgpcKvPPhCEZh1c4FT0hNuYTu1r michaelvessia@framework13"
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINhZQaY3xFx3zMord/MUJhPbHur1sVZDkJLNWz9XIZXU michael.vessia@flosports.tv"
-  ];
+  users.users.root.openssh.authorizedKeys.keys = authorizedKeys;
 
   users.users.${username} = {
     isNormalUser = true;
@@ -48,10 +48,7 @@
     shell = pkgs.zsh;
     # Keeps T3 Code's systemd user service running without a login session.
     linger = true;
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIObTdZXSO7j+J+1CKMgpcKvPPhCEZh1c4FT0hNuYTu1r michaelvessia@framework13"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINhZQaY3xFx3zMord/MUJhPbHur1sVZDkJLNWz9XIZXU michael.vessia@flosports.tv"
-    ];
+    openssh.authorizedKeys.keys = authorizedKeys;
   };
 
   networking.firewall.interfaces.tailscale0 = {

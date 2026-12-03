@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -120,7 +121,7 @@ in {
 
     sopsFile = lib.mkOption {
       type = lib.types.path;
-      default = ../../secrets/homelab.yaml;
+      default = inputs.nixos-secrets + "/secrets/homelab.yaml";
       description = "Encrypted sops file holding homelab backup secrets.";
     };
 

@@ -19,7 +19,7 @@
     '';
   };
 in {
-  sops.secrets.sentinel_adguard_sync_ssh_key.sopsFile = ../../secrets/homelab.yaml;
+  sops.secrets.sentinel_adguard_sync_ssh_key.sopsFile = config.homelab.backups.sopsFile;
   systemd.services.sentinel-dns-sync = {
     description = "Sync the AdGuard Home DNS policy to sentinel";
     after = ["adguardhome.service" "network-online.target"];

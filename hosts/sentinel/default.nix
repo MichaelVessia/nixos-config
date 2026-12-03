@@ -1,9 +1,11 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
 }: let
+  sshKeys = import ../../modules/ssh-keys.nix;
   snapshot = "/var/lib/sentinel-adguard/policy.json";
   receivePolicy = pkgs.writeShellApplication {
     name = "sentinel-receive-adguard-policy";
@@ -90,12 +92,11 @@ in {
   users.users.pi = {
     isNormalUser = true;
     extraGroups = ["wheel"];
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIObTdZXSO7j+J+1CKMgpcKvPPhCEZh1c4FT0hNuYTu1r"
-    ];
+    openssh.authorizedKeys.keys = sshKeys.framework13.nixos;
   };
   security.sudo.wheelNeedsPassword = false;
   users.users.root.openssh.authorizedKeys.keys = [
+    ''restrict,from="192.168.1.200",command="${lib.getExe receivePolicy}" ${lib.strings.trim (builtins.readFile ./sync-key-pq.pub)}''
     ''restrict,from="192.168.1.200",command="${lib.getExe receivePolicy}" ${lib.strings.trim (builtins.readFile ./sync-key.pub)}''
   ];
   services.openssh = {
@@ -119,9 +120,12 @@ in {
   };
 
   sops = {
-    age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+    age = {
+      keyFile = "/var/lib/sops-nix/key.txt";
+      sshKeyPaths = [];
+    };
     gnupg.sshKeyPaths = [];
-    secrets.adguard_admin_hash.sopsFile = ../../secrets/sentinel.yaml;
+    secrets.adguard_admin_hash.sopsFile = inputs.nixos-secrets + "/secrets/sentinel.yaml";
   };
   services.adguardhome = {
     enable = true;

@@ -1,10 +1,11 @@
 {
   config,
+  inputs,
   lib,
   ...
 }: {
   sops = {
-    defaultSopsFile = ../../secrets/flomac.yaml;
+    defaultSopsFile = inputs.nixos-secrets + "/secrets/flomac.yaml";
 
     # Age key location on macOS
     age.keyFile = "/Users/michael.vessia/.config/sops/age/keys.txt";
@@ -19,7 +20,7 @@
     secrets.dd_api_key = {};
     secrets.dd_telemetry_api_key = {};
     secrets.rootly_api_key = {};
-    secrets.cliproxyapi_access_key.sopsFile = ../../secrets/cliproxy.yaml;
+    secrets.cliproxyapi_access_key.sopsFile = inputs.nixos-secrets + "/secrets/cliproxy.yaml";
     # Trilium ETAPI token for agents. It has full access to the personal notes, so
     # sops-nix-env does not export it; read the file when calling Trilium.
     secrets.trilium_etapi_token = {};
