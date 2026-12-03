@@ -31,6 +31,8 @@ in {
   security.sudo.wheelNeedsPassword = false;
 
   # Tailscale is the way in once the module's bootstrap access is off.
+  # Disable Tailscale SSH so OpenSSH 10.6 handles port 22 with ssh-mldsa44-ed25519.
+  services.openssh.enable = true;
   services.tailscale = {
     enable = true;
     openFirewall = true;
@@ -38,6 +40,7 @@ in {
     # residential IP. LAN access keeps VPC DNS direct.
     useRoutingFeatures = "client";
     extraSetFlags = [
+      "--ssh=false"
       "--exit-node=tailscale-gateway"
       "--exit-node-allow-lan-access"
     ];
