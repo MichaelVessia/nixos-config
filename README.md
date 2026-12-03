@@ -298,41 +298,42 @@ The `flomac` SSH alias uses `c6dwvf3hjg.bison-gray.ts.net`.
 
 ## Secrets Management
 
-Uses [sops-nix](https://github.com/Mic92/sops-nix) with age encryption.
+Uses [sops-nix](https://github.com/Mic92/sops-nix) with post-quantum hybrid
+`age1pq1` (ML-KEM-768 + X25519) keys. Encrypted YAML files and `.sops.yaml`
+live in the private `MichaelVessia/nixos-secrets` repository (`~/projects/nixos-secrets`),
+consumed as a flake input (`nixos-secrets`). Hosts that need secrets evaluate
+this input on the deploying machine; `dev-machine` never references it so
+unauthenticated EC2 first boot still works.
 
 ### Setup (new machine)
 
-1. Copy your age key:
-   ```bash
-   # From existing machine
-   scp ~/.config/sops/age/keys.txt user@newmachine:.config/sops/age/keys.txt
-   ```
+1. Provision a post-quantum age key (`age-keygen -pq`):
+   - Personal workstations (`framework13`, `forge`, `flomac`, `foundry`): `~/.config/sops/age/keys.txt` (`chmod 600`)
+   - Headless servers (`hearth`, `sentinel`): `/var/lib/sops-nix/key.txt` (`chmod 600`, `root:root`)
 
 2. Enter devShell for tools:
    ```bash
    nix develop
    ```
 
-### Adding a new secret
+### Adding or rotating a secret
 
-1. Edit the encrypted secrets file:
+1. Edit the encrypted file in the private secrets repository:
    ```bash
-   sops secrets/framework13.yaml  # or flomac.yaml
+   cd ~/projects/nixos-secrets
+   sops secrets/framework13.yaml  # or flomac.yaml, homelab.yaml, etc.
+   git commit -am "chore: rotate secret" && git push
    ```
 
-2. Add your secret in YAML format:
-   ```yaml
-   my_new_secret: "the secret value"
-   ```
-
-3. Declare the secret in the corresponding module (`modules/secrets/*.nix`):
-   ```nix
-   sops.secrets.my_new_secret = {};
-   ```
-
-4. Rebuild:
+2. Update the lock in `nixos-config` and declare any new secret in `modules/secrets/*.nix`:
    ```bash
-   reload  # or nixos-rebuild/darwin-rebuild
+   cd ~/nixos-config
+   nix flake update nixos-secrets
+   ```
+
+3. Rebuild or deploy:
+   ```bash
+   reload  # or fleet / deploy -s .#<host>
    ```
 
 ### Using secrets
@@ -368,16 +369,17 @@ systemd.services.myservice.serviceConfig = {
 
 ### Adding a new host
 
-1. Get the host's age key (from SSH host key):
+1. Generate a post-quantum age key on the host:
    ```bash
-   ssh user@host 'cat /etc/ssh/ssh_host_ed25519_key.pub' | ssh-to-age
+   age-keygen -pq -o /var/lib/sops-nix/key.txt
+   chmod 600 /var/lib/sops-nix/key.txt
    ```
 
-2. Add the key to `.sops.yaml` under `keys:`
+2. Add the `age1pq1...` public key to `.sops.yaml` under `keys:` in `~/projects/nixos-secrets`.
 
-3. Add a creation rule for the host's secrets file
+3. Add a creation rule for the host's secrets file and push `nixos-secrets`.
 
-4. Create `modules/secrets/<host>.nix` with sops config
+4. Run `nix flake update nixos-secrets` in `nixos-config` and reference `inputs.nixos-secrets + "/secrets/<host>.yaml"`.
 
 ### Pre-commit hook
 

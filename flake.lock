@@ -555,6 +555,23 @@
         "type": "github"
       }
     },
+    "nixos-secrets": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796308653,
+        "narHash": "sha256-Q8G6NBhLgIC2kr9O8IeQgkL4hoHE2z6+V2dwSlAGIW0=",
+        "ref": "main",
+        "rev": "ffebf4c36eac2ad196cef1979a9b7f32fc9cdd3e",
+        "revCount": 1,
+        "type": "git",
+        "url": "ssh://git@github.com/MichaelVessia/nixos-secrets.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "ssh://git@github.com/MichaelVessia/nixos-secrets.git"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1790981744,
@@ -764,6 +781,7 @@
         "llm-agents": "llm-agents",
         "niri": "niri",
         "nixos-hardware": "nixos-hardware",
+        "nixos-secrets": "nixos-secrets",
         "nixpkgs": "nixpkgs_5",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nvf": "nvf",

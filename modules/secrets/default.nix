@@ -1,6 +1,10 @@
-{config, ...}: {
+{
+  config,
+  inputs,
+  ...
+}: {
   sops = {
-    defaultSopsFile = ../../secrets/framework13.yaml;
+    defaultSopsFile = inputs.nixos-secrets + "/secrets/framework13.yaml";
 
     # Age key location (generated once, stored outside nix store)
     age.keyFile = "/home/michaelvessia/.config/sops/age/keys.txt";

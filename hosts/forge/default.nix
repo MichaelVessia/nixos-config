@@ -4,6 +4,7 @@
   pkgs,
   ...
 }: let
+  sshKeys = import ../../modules/ssh-keys.nix;
   # The shared pkgs-unstable does not allow unfree packages, which the CUDA
   # build of Sunshine needs.
   pkgs-unstable-unfree = import inputs.nixpkgs-unstable {
@@ -36,16 +37,11 @@ in {
     tailscale0.allowedTCPPorts = [22];
   };
   # deploy-rs logs in as root from the machines in this node's deploy groups.
-  users.users.root.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIObTdZXSO7j+J+1CKMgpcKvPPhCEZh1c4FT0hNuYTu1r michaelvessia@framework13"
-  ];
+  users.users.root.openssh.authorizedKeys.keys = sshKeys.framework13.nixos;
   users.users.michaelvessia = {
     # Keeps T3 Code's systemd user service running without a login session.
     linger = true;
-    openssh.authorizedKeys.keys = [
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIObTdZXSO7j+J+1CKMgpcKvPPhCEZh1c4FT0hNuYTu1r"
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIP8SJbl7L0SDb3HveKQNN+TAoyq9/aHFEBHm4mBGhfWG foundry"
-    ];
+    openssh.authorizedKeys.keys = sshKeys.framework13.nixos ++ sshKeys.foundry.nixos;
   };
 
   # The desktop is already on the advertised homelab subnet. Accepting that

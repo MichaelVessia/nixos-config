@@ -55,6 +55,12 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Private PQ-encrypted SOPS secrets repo. Kept out of outputs destructuring
+    # and omitted from dev-machine so unauthenticated EC2 first boot still works.
+    nixos-secrets = {
+      url = "git+ssh://git@github.com/MichaelVessia/nixos-secrets.git?ref=main";
+      flake = false;
+    };
     agent-skills-nix = {
       url = "github:Kyure-A/agent-skills-nix";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -186,6 +192,7 @@
 
       sentinel = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
+        specialArgs = {inherit inputs;};
         modules = [
           nixos-hardware.nixosModules.raspberry-pi-3
           sops-nix.nixosModules.sops

@@ -2,7 +2,9 @@
   lib,
   pkgs,
   ...
-}: {
+}: let
+  sshKeys = import ../../modules/ssh-keys.nix;
+in {
   imports = [
     ../../modules/ssh-server.nix
     ./hardware-configuration.nix
@@ -22,13 +24,9 @@
     settings.PermitRootLogin = "prohibit-password";
   };
   networking.firewall.interfaces.tailscale0.allowedTCPPorts = [22];
-  users.users.michaelvessia.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINXfbQ30QBeY6SUElJIU3ZSXo5cdpNkfVfr1PrgdSwlc michaelvessia@forge"
-  ];
+  users.users.michaelvessia.openssh.authorizedKeys.keys = sshKeys.forge.nixos;
   # deploy-rs logs in as root with the same key.
-  users.users.root.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINXfbQ30QBeY6SUElJIU3ZSXo5cdpNkfVfr1PrgdSwlc michaelvessia@forge"
-  ];
+  users.users.root.openssh.authorizedKeys.keys = sshKeys.forge.nixos;
 
   services.pipewire = {
     wireplumber = {
@@ -126,9 +124,7 @@
     services.openssh.enable = true;
     users.users.michaelvessia = {
       initialPassword = "test";
-      openssh.authorizedKeys.keys = [
-        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIObTdZXSO7j+J+1CKMgpcKvPPhCEZh1c4FT0hNuYTu1r"
-      ];
+      openssh.authorizedKeys.keys = sshKeys.framework13.nixos;
     };
 
     services.greetd.settings.initial_session = {

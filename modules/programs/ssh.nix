@@ -23,6 +23,7 @@ in {
       };
       "managed-nixos" = {
         host = "dev-machine forge foundry framework13 hearth sentinel";
+        identityFile = "~/.ssh/id_mldsa44_ed25519";
         extraOptions = {
           HostKeyAlgorithms = algorithms.signature;
           PubkeyAcceptedAlgorithms = algorithms.signature;
@@ -32,7 +33,7 @@ in {
       "github.com" = {
         hostname = "github.com";
         user = "git";
-        identityFile = "~/.ssh/id_ed25519";
+        identityFile = "~/.ssh/id_rsa_legacy";
       };
       "foundry" = {
         hostname =
@@ -47,6 +48,7 @@ in {
       "flomac" = {
         hostname = "c6dwvf3hjg.bison-gray.ts.net";
         user = "michael.vessia";
+        identityFile = "~/.ssh/id_rsa_legacy";
       };
       "forge" = {
         hostname = "forge";
@@ -64,14 +66,17 @@ in {
         hostname = "192.168.1.176";
         user = "michaelvessia";
         port = 8222;
+        identityFile = "~/.ssh/id_rsa_legacy";
       };
       "homeassistant" = {
         hostname = "192.168.1.227";
         user = "hassio";
+        identityFile = "~/.ssh/id_rsa_legacy";
       };
       "udm" = {
         hostname = "192.168.1.1";
         user = "root";
+        identityFile = "~/.ssh/id_rsa_legacy";
       };
     };
   };

@@ -6,10 +6,8 @@
   username,
   ...
 }: let
-  personalSshKeys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIObTdZXSO7j+J+1CKMgpcKvPPhCEZh1c4FT0hNuYTu1r michaelvessia@framework13"
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINXfbQ30QBeY6SUElJIU3ZSXo5cdpNkfVfr1PrgdSwlc michaelvessia@forge"
-  ];
+  sshKeys = import ../../modules/ssh-keys.nix;
+  personalSshKeys = sshKeys.framework13.nixos ++ sshKeys.forge.nixos;
 in {
   imports = [
     ../../modules/ssh-server.nix
@@ -63,7 +61,10 @@ in {
   });
 
   sops = {
-    age.sshKeyPaths = ["/etc/ssh/ssh_host_ed25519_key"];
+    age = {
+      keyFile = "/var/lib/sops-nix/key.txt";
+      sshKeyPaths = [];
+    };
     gnupg.sshKeyPaths = [];
   };
 
