@@ -9,13 +9,13 @@
   # Linux: installed via nix, macOS: installed via Homebrew
 
   # Install ghostty nightly from flake (Linux only - macOS uses Homebrew)
-  home.packages = lib.mkIf pkgs.stdenv.isLinux [
-    inputs.ghostty.packages.${pkgs.system}.default
+  home.packages = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
+    inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   # Symlink ghostty's built-in themes to the config directory (Linux only)
-  home.file.".config/ghostty/themes" = lib.mkIf pkgs.stdenv.isLinux {
-    source = "${inputs.ghostty.packages.${pkgs.system}.default}/share/ghostty/themes";
+  home.file.".config/ghostty/themes" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = "${inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/ghostty/themes";
   };
 
   # Shared config file for both platforms

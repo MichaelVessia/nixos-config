@@ -524,7 +524,7 @@ in {
 
     # Claude CLI + helper binaries + dcg in PATH for hooks and manual use
     home.packages = [
-      inputs.llm-agents.packages.${pkgs.system}.claude-code
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
       claude-statusline
       claude-direnv-env
       worktree-gc

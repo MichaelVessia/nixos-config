@@ -31,7 +31,7 @@
   pkgs,
   ...
 }: {
-  config = lib.mkIf pkgs.stdenv.isLinux {
+  config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     xdg.configFile."systemd/user/t3code.service.d/90-nix.conf".text = ''
       [Service]
       Environment=T3CODE_TAILSCALE_SERVE=true

@@ -2,7 +2,7 @@
   programs.nvf.settings.vim = {
     statusline.lualine = {
       enable = true;
-      theme = "catppuccin";
+      setupOpts.options.theme = "catppuccin";
     };
   };
 }

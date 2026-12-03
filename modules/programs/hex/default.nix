@@ -25,7 +25,7 @@ in {
     }
 
     # flomac installs Hex from the Homebrew cask.
-    (lib.mkIf pkgs.stdenv.isDarwin {
+    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
       # Use Hex's live API; never overwrite settings.json while Hex runs.
       home.activation.hexMacSettings = lib.hm.dag.entryAfter ["hexConfig"] ''
         if [ -x ${macHex} ] && ${macHex} status --json >/dev/null 2>&1; then
@@ -37,7 +37,7 @@ in {
       '';
     })
 
-    (lib.mkIf pkgs.stdenv.isLinux (let
+    (lib.mkIf pkgs.stdenv.hostPlatform.isLinux (let
       # Hex's oxc crates need rustc 1.97; stable nixpkgs defaults to 1.95.
       hexPackage = inputs.hex.packages.${pkgs.stdenv.hostPlatform.system}.hex.override {
         inherit (pkgs.rustPackages_1_97) rustPlatform;

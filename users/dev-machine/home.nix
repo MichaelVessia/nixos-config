@@ -56,7 +56,7 @@
     awscli2
     pkgs-unstable.devbox # repos pin devbox.lock to newer releases than stable ships
     (pkgs-unstable.callPackage ../../modules/programs/pup {}) # Datadog API CLI; needs newer rustc than 25.11 ships
-    inputs.llm-agents.packages.${pkgs.system}.agent-browser
-    inputs.llm-agents.packages.${pkgs.system}.claude-code
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.agent-browser
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
   ];
 }

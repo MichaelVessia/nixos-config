@@ -23,9 +23,9 @@
   programs.ssh.includes = ["~/.namespace/ssh/*.ssh"];
   # EC2 Dev Machine; manage it with scripts/dev-machine/devm. Only flomac and
   # foundry may reach it.
-  programs.ssh.matchBlocks."dev-machine" = {
-    hostname = "dev-machine.bison-gray.ts.net";
-    user = "michaelvessia";
+  programs.ssh.settings."dev-machine" = {
+    HostName = "dev-machine.bison-gray.ts.net";
+    User = "michaelvessia";
   };
 
   # Homebrew's tap-trust checks break `brew bundle --cleanup` during darwin

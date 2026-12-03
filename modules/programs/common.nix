@@ -67,12 +67,12 @@
       lazydocker # terminal UI for docker
       lsof # list open files
 
-      inputs.llm-agents.packages.${pkgs.system}.agent-browser
+      inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.agent-browser
     ]
-    ++ lib.optionals stdenv.isDarwin [
+    ++ lib.optionals stdenv.hostPlatform.isDarwin [
       pngpaste # grab images from clipboard
     ]
-    ++ lib.optionals stdenv.isLinux [
+    ++ lib.optionals stdenv.hostPlatform.isLinux [
       pkgs-unstable.signal-desktop # Signal expires old builds; keep it on the rolling package set.
       wl-clipboard # clipboard provider for wayland (required for neovim clipboard integration)
       xclip # X11 clipboard provider

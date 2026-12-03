@@ -11,7 +11,7 @@
   inputs,
   ...
 }: let
-  codexUnwrapped = inputs.llm-agents.packages.${pkgs.system}.codex;
+  codexUnwrapped = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.codex;
 
   # Codex starts a shared background server by default, which requires a
   # packaged install (codex-package.json) that the Nix package does not ship.

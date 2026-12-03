@@ -22,9 +22,9 @@
   vaults.profile = "work";
 
   # EC2 Dev Machine. Only flomac and foundry may reach it.
-  programs.ssh.matchBlocks."dev-machine" = {
-    hostname = "dev-machine";
-    user = "michaelvessia";
+  programs.ssh.settings."dev-machine" = {
+    HostName = "dev-machine";
+    User = "michaelvessia";
   };
 
   home.username = "michaelvessia";
@@ -61,6 +61,6 @@
     sops
     age
     ssh-to-age
-    inputs.llm-agents.packages.${pkgs.system}.claude-code
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
   ];
 }

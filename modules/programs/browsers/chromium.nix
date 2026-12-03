@@ -5,7 +5,7 @@
   ...
 }: {
   # Chromium on Linux; macOS uses Homebrew Brave
-  programs.chromium = lib.mkIf pkgs.stdenv.isLinux {
+  programs.chromium = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     enable = true;
     extensions = [
       {id = "ofoiklieachadcaeffficgjaajojpkpi";} # Trilium Web Clipper

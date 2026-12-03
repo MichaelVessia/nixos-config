@@ -5,7 +5,7 @@
   pkgs,
   ...
 }:
-lib.mkIf pkgs.stdenv.isDarwin {
+lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
   # Karabiner config is stored in ~/.config/karabiner/karabiner.json
   # Home-manager manages this file declaratively
   xdg.configFile."karabiner/karabiner.json".text = builtins.toJSON {

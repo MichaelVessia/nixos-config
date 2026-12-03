@@ -12,71 +12,68 @@ in {
     enableDefaultConfig = false;
 
     # Host-specific configurations
-    matchBlocks = {
+    settings = {
       "*" = {
         # Fail stalled sessions after about 90 seconds instead of hanging.
-        serverAliveInterval = 30;
-        serverAliveCountMax = 3;
-        extraOptions = {
-          AddKeysToAgent = "yes";
-        };
+        ServerAliveInterval = 30;
+        ServerAliveCountMax = 3;
+        AddKeysToAgent = "yes";
       };
       "managed-nixos" = {
-        host = "dev-machine forge foundry framework13 hearth sentinel";
-        identityFile = "~/.ssh/id_mldsa44_ed25519";
-        extraOptions = {
-          HostKeyAlgorithms = algorithms.signature;
-          PubkeyAcceptedAlgorithms = algorithms.signature;
-          KexAlgorithms = lib.concatStringsSep "," algorithms.keyExchange;
-        };
+        header = "Host dev-machine forge foundry framework13 hearth sentinel";
+        IdentityFile = "~/.ssh/id_mldsa44_ed25519";
+        HostKeyAlgorithms = algorithms.signature;
+        PubkeyAcceptedAlgorithms = algorithms.signature;
+        KexAlgorithms = lib.concatStringsSep "," algorithms.keyExchange;
       };
       "github.com" = {
-        hostname = "github.com";
-        user = "git";
-        identityFile = "~/.ssh/id_rsa_legacy";
+        HostName = "github.com";
+        User = "git";
+        IdentityFile = "~/.ssh/id_rsa_legacy";
       };
-      "foundry" = {
-        hostname =
-          if pkgs.stdenv.isDarwin
-          then "foundry.bison-gray.ts.net"
-          else "foundry";
-        user = "michaelvessia";
-        extraOptions = lib.optionalAttrs pkgs.stdenv.isDarwin {
+      "foundry" =
+        {
+          HostName =
+            if pkgs.stdenv.hostPlatform.isDarwin
+            then "foundry.bison-gray.ts.net"
+            else "foundry";
+          User = "michaelvessia";
+        }
+        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
           HostKeyAlias = "192.168.1.18";
         };
-      };
       "flomac" = {
-        hostname = "c6dwvf3hjg.bison-gray.ts.net";
-        user = "michael.vessia";
-        identityFile = "~/.ssh/id_rsa_legacy";
+        HostName = "c6dwvf3hjg.bison-gray.ts.net";
+        User = "michael.vessia";
+        IdentityFile = "~/.ssh/id_rsa_legacy";
       };
       "forge" = {
-        hostname = "forge";
-        user = "michaelvessia";
+        HostName = "forge";
+        User = "michaelvessia";
       };
       "hearth" = {
-        hostname = "192.168.1.200";
-        user = "root";
+        HostName = "192.168.1.200";
+        User = "root";
       };
       "sentinel" = {
-        hostname = "192.168.1.37";
-        user = "pi";
+        HostName = "192.168.1.37";
+        User = "pi";
       };
       "nas" = {
-        hostname = "192.168.1.176";
-        user = "michaelvessia";
-        port = 8222;
-        identityFile = "~/.ssh/id_rsa_legacy";
+        HostName = "192.168.1.176";
+        User = "michaelvessia";
+        Port = 8222;
+        IdentityFile = "~/.ssh/id_rsa_legacy";
       };
       "homeassistant" = {
-        hostname = "192.168.1.227";
-        user = "hassio";
-        identityFile = "~/.ssh/id_rsa_legacy";
+        HostName = "192.168.1.227";
+        User = "hassio";
+        IdentityFile = "~/.ssh/id_rsa_legacy";
       };
       "udm" = {
-        hostname = "192.168.1.1";
-        user = "root";
-        identityFile = "~/.ssh/id_rsa_legacy";
+        HostName = "192.168.1.1";
+        User = "root";
+        IdentityFile = "~/.ssh/id_rsa_legacy";
       };
     };
   };
@@ -100,5 +97,5 @@ in {
   '';
 
   # Enable SSH agent service (Linux only)
-  services.ssh-agent.enable = lib.mkDefault pkgs.stdenv.isLinux;
+  services.ssh-agent.enable = lib.mkDefault pkgs.stdenv.hostPlatform.isLinux;
 }

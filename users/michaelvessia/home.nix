@@ -19,11 +19,11 @@
 
   home.packages = [
     config.agentHarnesses.executor.package
-    inputs.grok-bot.packages.${pkgs.system}.default
+    inputs.grok-bot.packages.${pkgs.stdenv.hostPlatform.system}.default
     (pkgs.callPackage ../../modules/programs/t3code-nightly/package.nix {
       providerPackages = [
         config.agentHarnesses.codex.package
-        inputs.llm-agents.packages.${pkgs.system}.grok
+        inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok
         pkgs.nodejs
       ];
     })
