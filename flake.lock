@@ -79,21 +79,6 @@
         "type": "github"
       }
     },
-    "crane": {
-      "locked": {
-        "lastModified": 1780099841,
-        "narHash": "sha256-EVZd2RsbpreRUDSi9rBwPY+ZxoyMaiEBbZxxhljbaS4=",
-        "owner": "ipetkov",
-        "repo": "crane",
-        "rev": "0532eb17955225173906d671fb36306bdeb1e2dc",
-        "type": "github"
-      },
-      "original": {
-        "owner": "ipetkov",
-        "repo": "crane",
-        "type": "github"
-      }
-    },
     "dank-qml-common": {
       "flake": false,
       "locked": {
@@ -320,24 +305,6 @@
     "flake-utils_2": {
       "inputs": {
         "systems": "systems_6"
-      },
-      "locked": {
-        "lastModified": 1731533236,
-        "narHash": "sha256-l0KFg5HjrsfsO/JpG+r7fRrqm12kzFHyUHqHCVpMMbI=",
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "rev": "11707dc2f618dd54ca8739b309ec4fc024de578b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "numtide",
-        "repo": "flake-utils",
-        "type": "github"
-      }
-    },
-    "flake-utils_3": {
-      "inputs": {
-        "systems": "systems_7"
       },
       "locked": {
         "lastModified": 1731533236,
@@ -591,11 +558,11 @@
     "nixos-secrets": {
       "flake": false,
       "locked": {
-        "lastModified": 1796320132,
-        "narHash": "sha256-+qqrDEwHkJPl3yuhLAl9tuBndAGC03N1ONPVDCzu+9A=",
+        "lastModified": 1796326640,
+        "narHash": "sha256-SnpHx2RRKbrkF+Dw4MOfbnaFBAyETfzVgxCGs7rD0QU=",
         "ref": "main",
-        "rev": "9910a1d884b9cc5f9ae9cd9d615595e4fe3a5a16",
-        "revCount": 6,
+        "rev": "2b2527b964da9aca91445338c681513974e787d8",
+        "revCount": 7,
         "type": "git",
         "url": "ssh://git@github.com/MichaelVessia/nixos-secrets.git"
       },
@@ -821,29 +788,7 @@
         "paperless-cli": "paperless-cli",
         "sops-nix": "sops-nix",
         "subq": "subq",
-        "t3-pstack": "t3-pstack",
-        "worktrunk": "worktrunk"
-      }
-    },
-    "rust-overlay": {
-      "inputs": {
-        "nixpkgs": [
-          "worktrunk",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1787454509,
-        "narHash": "sha256-r4LDUF+zmJnkftvCVkCrUhSJazsf6EVJF+V2l4/MYbI=",
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "rev": "f60c1b57ff805a46b5175c76fc981fb4f81efbcc",
-        "type": "github"
-      },
-      "original": {
-        "owner": "oxalica",
-        "repo": "rust-overlay",
-        "type": "github"
+        "t3-pstack": "t3-pstack"
       }
     },
     "sops-nix": {
@@ -976,21 +921,6 @@
         "type": "github"
       }
     },
-    "systems_7": {
-      "locked": {
-        "lastModified": 1681028828,
-        "narHash": "sha256-Vy1rq5AaRuLzOxct8nz4T6wlgyUR7zLU309k9mBC768=",
-        "owner": "nix-systems",
-        "repo": "default",
-        "rev": "da67096a3b9bf56a91d16901293e51ba5b49a27e",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-systems",
-        "repo": "default",
-        "type": "github"
-      }
-    },
     "t3-pstack": {
       "flake": false,
       "locked": {
@@ -1066,29 +996,6 @@
       "original": {
         "owner": "numtide",
         "repo": "flake-utils",
-        "type": "github"
-      }
-    },
-    "worktrunk": {
-      "inputs": {
-        "crane": "crane",
-        "flake-utils": "flake-utils_3",
-        "nixpkgs": [
-          "nixpkgs"
-        ],
-        "rust-overlay": "rust-overlay"
-      },
-      "locked": {
-        "lastModified": 1794438655,
-        "narHash": "sha256-Grv9QiB2K4+FPiTTZ6V8UMVrjw0FRsspqDbp3TxSb5E=",
-        "owner": "max-sixty",
-        "repo": "worktrunk",
-        "rev": "9b7ac2c13b47c4cf8454660b621ec5874b10e948",
-        "type": "github"
-      },
-      "original": {
-        "owner": "max-sixty",
-        "repo": "worktrunk",
         "type": "github"
       }
     },

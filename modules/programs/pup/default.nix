@@ -23,7 +23,7 @@ rustPlatform.buildRustPackage rec {
   # zstd-sys links the system libzstd through pkg-config.
   # Darwin uses the system TLS framework; Linux links openssl-sys.
   nativeBuildInputs = [pkg-config];
-  buildInputs = [zstd] ++ lib.optionals stdenv.isLinux [openssl];
+  buildInputs = [zstd] ++ lib.optionals stdenv.hostPlatform.isLinux [openssl];
 
   # Tests rely on runtime environment and network-adjacent behavior
   doCheck = false;

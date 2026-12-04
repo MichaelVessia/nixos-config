@@ -9,26 +9,18 @@
     ./browsers
     ./nvf
     ./common.nix
-    ./cmux.nix
     ./dms
     ./ghostty.nix
-    ./herdr.nix
     ./git.nix
     ./media.nix
     ./shell.nix
-    ./zellij.nix
     ./ssh.nix
-    ./stack.nix
     ./vaults.nix
-    ./transcribe.nix
-    ./worktrunk.nix
     ./paperless-cli.nix
     ./hass-cli.nix
     ./kuma-cli.nix
     ./t3.nix
     ./karabiner.nix
-    ./hammerspoon.nix
     ./raycast.nix
-    ./zed
   ];
 }

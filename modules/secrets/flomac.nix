@@ -15,11 +15,6 @@
 
     secrets.flocasts_npm_token = {};
     secrets.github_token = {};
-    secrets.jira_api_token = {};
-    secrets.dd_app_key = {};
-    secrets.dd_api_key = {};
-    secrets.dd_telemetry_api_key = {};
-    secrets.rootly_api_key = {};
     secrets.cliproxyapi_access_key.sopsFile = inputs.nixos-secrets + "/secrets/cliproxy.yaml";
     # Trilium ETAPI token for agents. It has full access to the personal notes, so
     # sops-nix-env does not export it; read the file when calling Trilium.

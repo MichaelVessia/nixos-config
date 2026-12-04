@@ -35,7 +35,6 @@
   perToolSkillDirs = [
     ".claude/skills"
     ".codex/skills"
-    ".config/opencode/skills"
     ".gemini/config/skills"
   ];
 
@@ -91,7 +90,6 @@ in {
       // perSkillSymlinks ".agents/skills"
       // perSkillSymlinks ".claude/skills"
       // perSkillSymlinks ".codex/skills"
-      // perSkillSymlinks ".config/opencode/skills"
       // perSkillSymlinks ".gemini/config/skills";
   };
 }

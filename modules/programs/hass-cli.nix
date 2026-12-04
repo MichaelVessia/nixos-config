@@ -21,5 +21,5 @@
     exec ${pkgs.home-assistant-cli}/bin/hass-cli "$@"
   '';
 in {
-  home.packages = lib.optionals pkgs.stdenv.isLinux [wrapper];
+  home.packages = lib.optionals pkgs.stdenv.hostPlatform.isLinux [wrapper];
 }

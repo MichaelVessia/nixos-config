@@ -9,13 +9,13 @@
   # Linux: installed via nix, macOS: installed via Homebrew
 
   # Install ghostty nightly from flake (Linux only - macOS uses Homebrew)
-  home.packages = lib.mkIf pkgs.stdenv.isLinux [
-    inputs.ghostty.packages.${pkgs.system}.default
+  home.packages = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
+    inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default
   ];
 
   # Symlink ghostty's built-in themes to the config directory (Linux only)
-  home.file.".config/ghostty/themes" = lib.mkIf pkgs.stdenv.isLinux {
-    source = "${inputs.ghostty.packages.${pkgs.system}.default}/share/ghostty/themes";
+  home.file.".config/ghostty/themes" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    source = "${inputs.ghostty.packages.${pkgs.stdenv.hostPlatform.system}.default}/share/ghostty/themes";
   };
 
   # Shared config file for both platforms
@@ -43,8 +43,7 @@
     # Shell integration
     shell-integration = zsh
 
-    # Left option acts as alt so TUIs receive alt+ chords (herdr workspace and
-    # agent nav, modules/programs/herdr.nix); right option still composes
+    # Left option acts as alt so TUIs receive alt+ chords; right option still composes
     # special characters (macOS only, ignored on Linux).
     macos-option-as-alt = left
 

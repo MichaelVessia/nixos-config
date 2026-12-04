@@ -204,7 +204,7 @@
           'readonly property bool soundsAvailable: false'
     '';
 in
-  lib.mkIf pkgs.stdenv.isLinux {
+  lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
     # Clipboard services via Home Manager (systemd-managed)
     services.cliphist = {
       enable = true;

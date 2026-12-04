@@ -68,29 +68,7 @@ in {
       [ -f "$SECRETS_DIR/unifi_api_key" ] && export UNIFI_API_KEY="$(cat "$SECRETS_DIR/unifi_api_key")"
       [ -f "$SECRETS_DIR/flocasts_npm_token" ] && export FLOCASTS_NPM_TOKEN="$(cat "$SECRETS_DIR/flocasts_npm_token")"
       [ -f "$SECRETS_DIR/github_token" ] && export GITHUB_TOKEN="$(cat "$SECRETS_DIR/github_token")"
-      [ -f "$SECRETS_DIR/jira_api_token" ] && export JIRA_API_TOKEN="$(cat "$SECRETS_DIR/jira_api_token")"
-      [ -f "$SECRETS_DIR/dd_app_key" ] && export DD_APP_KEY="$(cat "$SECRETS_DIR/dd_app_key")"
-      [ -f "$SECRETS_DIR/dd_api_key" ] && export DD_API_KEY="$(cat "$SECRETS_DIR/dd_api_key")"
 
-      # AI agent telemetry -> Datadog (shared key for Claude Code + Codex)
-      if [ -f "$SECRETS_DIR/dd_telemetry_api_key" ]; then
-        export DD_TELEMETRY_API_KEY="$(cat "$SECRETS_DIR/dd_telemetry_api_key")"
-        # Claude Code OTEL
-        export CLAUDE_CODE_ENABLE_TELEMETRY=1
-        export OTEL_LOGS_EXPORTER=otlp
-        export OTEL_EXPORTER_OTLP_LOGS_PROTOCOL="http/protobuf"
-        export OTEL_EXPORTER_OTLP_LOGS_ENDPOINT="https://http-intake.logs.datadoghq.com/v1/logs"
-        export OTEL_EXPORTER_OTLP_HEADERS="dd-api-key=$DD_TELEMETRY_API_KEY"
-        export OTEL_METRICS_EXPORTER=otlp
-        export OTEL_EXPORTER_OTLP_METRICS_PROTOCOL="http/protobuf"
-        export OTEL_EXPORTER_OTLP_METRICS_ENDPOINT="https://otlp.datadoghq.com/v1/metrics"
-        # Trace-specific OTLP vars for tools that honor per-signal endpoints
-        export OTEL_TRACES_EXPORTER=otlp
-        export OTEL_EXPORTER_OTLP_TRACES_PROTOCOL="http/protobuf"
-        export OTEL_EXPORTER_OTLP_TRACES_ENDPOINT="https://otlp.datadoghq.com/v1/traces"
-      fi
-
-      [ -f "$SECRETS_DIR/rootly_api_key" ] && export ROOTLY_API_KEY="$(cat "$SECRETS_DIR/rootly_api_key")"
 
       # share [PORT] [DIR] — serve a directory over HTTP and expose it via a
       # Cloudflare quick tunnel. Defaults: port 8000, current directory.
@@ -120,7 +98,6 @@ in {
       co = "codex";
       coy = "codex --yolo";
       cory = "codex --resume --yolo";
-      oc = "opencode2";
 
       # eza aliases (ls replacement)
       ls = "eza";
@@ -142,42 +119,6 @@ in {
       mkdir = "mkdir -p";
       mv = "mv -v";
       rm = "rm -v";
-
-      # Git aliases
-      gaa = "git add -A";
-      ga = "git add";
-      gbd = "git branch --delete";
-      gb = "git branch";
-      gc = "git commit";
-      gcm = "git commit -m";
-      gcob = "git checkout -b";
-      gco = "git checkout";
-      gd = "git diff";
-      gl = "git log";
-      gp = "git push";
-      gph = "git push -u origin HEAD";
-      gs = "git status";
-      gst = "git stash";
-      gstp = "git stash pop";
-
-      # NH (nix helper) aliases - platform-aware
-      # NixOS
-      nrs = "nh os switch"; # rebuild and switch (NixOS)
-      nrt = "nh os test"; # test build (reverts on reboot)
-      nrb = "nh os boot"; # build, activate on next boot
-      ngen = "nh os generations"; # list generations
-      nroll = "nh os rollback"; # rollback to previous
-      # macOS (nix-darwin)
-      nds = "nh darwin switch"; # rebuild and switch (darwin)
-      # Cross-platform
-      nrc = "nh clean all"; # garbage collect
-      nsearch = "nh search"; # search packages
-
-      # zellij aliases
-      zls = "zellij list-sessions"; # list sessions
-      zn = "zellij --session"; # new session (usage: zn myname)
-      za = "zellij attach"; # attach to session
-      zk = "zellij kill-session"; # kill session
     };
 
     sessionVariables =

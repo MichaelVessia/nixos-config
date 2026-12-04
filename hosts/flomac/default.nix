@@ -24,22 +24,21 @@ in {
     onActivation = {
       autoUpdate = true;
       upgrade = true;
-      # Homebrew no longer supports the bundle install --cleanup switch.
-      cleanup = "none";
+      # Uninstall and zap anything not declared here.
+      cleanup = "zap";
     };
 
     # Third-party taps
     taps = [
       "anomalyco/tap" # Hex
-      "humanlayer/humanlayer"
-      "nkzw-tech/tap" # codiff
-      "stablyai/orca"
     ];
 
     # CLI tools that work better from Homebrew
     brews = [
       "mas" # Mac App Store CLI
+      "mole"
       "mosh"
+      "xcodegen"
     ];
 
     # GUI Applications (casks)
@@ -47,34 +46,22 @@ in {
       "1password"
       "aws-vpn-client"
       "brave-browser"
-      "chatgpt"
       "claude" # Desktop app; llm-agents claude-desktop is currently Linux-only
-      "cmux"
-      "nkzw-tech/tap/codiff"
-      "codex-app"
       "cursor"
       "figma"
       "ghostty"
-      "hammerspoon"
       "google-drive"
       "grok-bot"
       "anomalyco/tap/hex"
-      "humanlayer/humanlayer/humanlayer"
       "jordanbaird-ice"
       "karabiner-elements"
       "linear"
-      "openlens"
       "orbstack"
       "protonvpn"
       "raycast"
       "shottr"
-      "stablyai/orca/orca"
-      "t3-code" # Minimal GUI for orchestrating AI coding agents (t3.codes)
       "t3-code@nightly"
       "tailscale-app"
-      "libreoffice"
-      "zed"
-      "zoom"
     ];
 
     # Mac App Store apps (requires mas)
@@ -105,9 +92,6 @@ in {
     activationScripts.extraActivation.text = ''
       if [ -x /opt/homebrew/bin/brew ]; then
         sudo --user=${username} --set-home /opt/homebrew/bin/brew trust --tap anomalyco/tap >/dev/null
-        sudo --user=${username} --set-home /opt/homebrew/bin/brew trust --tap humanlayer/humanlayer >/dev/null
-        sudo --user=${username} --set-home /opt/homebrew/bin/brew trust --tap nkzw-tech/tap >/dev/null
-        sudo --user=${username} --set-home /opt/homebrew/bin/brew trust --tap stablyai/orca >/dev/null
       fi
 
       # Remove the retired P-256 Caddy Local Authority root CA if still present.

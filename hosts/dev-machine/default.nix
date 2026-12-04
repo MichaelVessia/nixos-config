@@ -41,7 +41,7 @@ in {
     useRoutingFeatures = "client";
     extraSetFlags = [
       "--ssh=false"
-      "--exit-node=tailscale-gateway"
+      "--exit-node=hearth"
       "--exit-node-allow-lan-access"
     ];
   };

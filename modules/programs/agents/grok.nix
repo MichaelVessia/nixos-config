@@ -63,7 +63,7 @@
       };
     };
 in {
-  home.packages = [inputs.llm-agents.packages.${pkgs.system}.grok];
+  home.packages = [inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok];
 
   home.file =
     {

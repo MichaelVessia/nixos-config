@@ -12,7 +12,7 @@
   pkgs,
   ...
 }:
-lib.mkIf pkgs.stdenv.isDarwin {
+lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
   # Raycast is installed via Homebrew (not Nix)
   # No declarative config available
 }

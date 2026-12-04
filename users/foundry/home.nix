@@ -13,20 +13,18 @@
     ../../modules/programs/nvf
     ../../modules/programs/git.nix
     ../../modules/programs/shell.nix
-    ../../modules/programs/zellij.nix
     ../../modules/programs/ssh.nix
     ../../modules/programs/vaults.nix
     ../../modules/programs/t3.nix
-    ../../modules/programs/worktrunk.nix
     ../../modules/secrets/foundry.nix
   ];
 
   vaults.profile = "work";
 
   # EC2 Dev Machine. Only flomac and foundry may reach it.
-  programs.ssh.matchBlocks."dev-machine" = {
-    hostname = "dev-machine";
-    user = "michaelvessia";
+  programs.ssh.settings."dev-machine" = {
+    HostName = "dev-machine";
+    User = "michaelvessia";
   };
 
   home.username = "michaelvessia";
@@ -55,18 +53,14 @@
     btop
     ncdu
     difftastic
-    lazygit
     lsof
     cloudflared
     nix-output-monitor
     pkgs-unstable.devbox
-    devenv
     lefthook
     sops
     age
     ssh-to-age
-    inputs.llm-agents.packages.${pkgs.system}.claude-code
-    inputs.llm-agents.packages.${pkgs.system}.herdr
-    inputs.llm-agents.packages.${pkgs.system}.hunk
+    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
   ];
 }

@@ -4,12 +4,8 @@
   imports = [
     ./options.nix
     ./shared.nix
-    ./agentsview.nix
     ./codex.nix
     ./grok.nix
-    ./opencode.nix
-    ./pi
-    ./plannotator.nix
     ./claude-code
   ];
 }

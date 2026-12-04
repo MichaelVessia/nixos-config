@@ -16,6 +16,9 @@ The installer updates Claude Code and Codex homes and Antigravity profiles
 that T3 lists on each machine. Antigravity needs CLI version 1.5.0 or later
 to load the plugin.
 
+Grok keeps shared instructions and personal skills. Home Manager removes
+the old vendored vessia skills. External skill folders remain untouched.
+
 ## Local policy
 
 - `shared/pstack-models.md` is the default (work) sheet and splits roles across
