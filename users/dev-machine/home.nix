@@ -37,10 +37,18 @@
   home.sessionVariables = {
     EDITOR = lib.mkForce "nano";
     VISUAL = lib.mkForce "nano";
+    # Agent installs fill these, so keep them on the workspace volume with
+    # the clones instead of the root volume.
+    BUN_INSTALL_CACHE_DIR = "/workspace/michaelvessia/cache/bun";
+    npm_config_cache = "/workspace/michaelvessia/cache/npm";
     # agent-browser does not search PATH for Chrome, and its downloaded
     # Chrome does not run on NixOS.
     AGENT_BROWSER_EXECUTABLE_PATH = lib.getExe pkgs.chromium;
   };
+  # Agent builds fill TMPDIR too. shell.nix sets it in zsh's variables, which
+  # load after home.sessionVariables. Keep shell.nix's 3-day cleanup.
+  programs.zsh.sessionVariables.TMPDIR = lib.mkForce "/workspace/michaelvessia/tmp";
+  systemd.user.tmpfiles.rules = ["d /workspace/michaelvessia/tmp 0700 - - 3d"];
 
   home.username = "michaelvessia";
   home.homeDirectory = "/home/michaelvessia";

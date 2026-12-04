@@ -79,7 +79,18 @@ in {
   };
 
   # Project checks, such as flobot's check:runtime, need a Docker daemon.
-  virtualisation.docker.enable = true;
+  # Images and build cache grow fastest, so keep them on the workspace volume
+  # and prune what is a week unused.
+  virtualisation.docker = {
+    enable = true;
+    daemon.settings.data-root = "/workspace/docker";
+    autoPrune = {
+      enable = true;
+      dates = "weekly";
+      flags = ["--all" "--filter" "until=168h"];
+    };
+  };
+  systemd.services.docker.unitConfig.RequiresMountsFor = "/workspace";
 
   # T3 Code's SSH backend runs its downloaded generic-Linux release binary.
   programs.nix-ld.enable = true;
