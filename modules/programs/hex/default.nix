@@ -38,10 +38,7 @@ in {
     })
 
     (lib.mkIf pkgs.stdenv.hostPlatform.isLinux (let
-      # Hex's oxc crates need rustc 1.97; stable nixpkgs defaults to 1.95.
-      hexPackage = inputs.hex.packages.${pkgs.stdenv.hostPlatform.system}.hex.override {
-        inherit (pkgs.rustPackages_1_97) rustPlatform;
-      };
+      hexPackage = inputs.hex.packages.${pkgs.stdenv.hostPlatform.system}.hex;
       hexHotkeyd = pkgs.writeShellApplication {
         name = "hex-hotkeyd";
         text = ''
