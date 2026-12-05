@@ -13,7 +13,7 @@
     "homelab-paperless"
   ];
   docker = lib.getExe config.virtualisation.docker.package;
-  containers = lib.filterAttrs (name: _: lib.hasPrefix "homelab-" name) config.virtualisation.oci-containers.containers;
+  containers = lib.filterAttrs (name: _: name == "garage-frame" || lib.hasPrefix "homelab-" name) config.virtualisation.oci-containers.containers;
 in {
   config = lib.mkIf (cfg.enable && cfg.containers.enable) {
     systemd.services =

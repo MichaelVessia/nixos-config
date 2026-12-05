@@ -102,7 +102,6 @@ in {
     frame.enable = true;
     apps.enable = true;
     containers.enable = true;
-    githubRunner.enable = false;
     caddy = {
       enable = true;
       publicDomain = "home.vessia.net";

@@ -20,6 +20,7 @@ in {
       sopsFile = cfg.backups.sopsFile;
       owner = "root";
       mode = "0400";
+      restartUnits = lib.optional cfg.containers.enable "docker-garage-frame.service";
     };
 
     # Install a real file (not a symlink into /run/secrets.d) so Docker bind-mounts work cleanly.

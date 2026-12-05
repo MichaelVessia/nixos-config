@@ -73,7 +73,7 @@
       "enabled": false
     },
     {
-      "description": "Pin the garage-frame digest when its NixOS container is added",
+      "description": "Pin the Garage Frame image digest",
       "matchDatasources": [
         "docker"
       ],

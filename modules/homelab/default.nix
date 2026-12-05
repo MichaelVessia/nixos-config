@@ -12,7 +12,6 @@ in {
     ./frame.nix
     ./apps.nix
     ./containers
-    ./github-runner.nix
     ./caddy.nix
     ./homeassistant.nix
     ./adguard.nix

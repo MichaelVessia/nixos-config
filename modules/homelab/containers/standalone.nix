@@ -21,6 +21,28 @@
 in {
   config = lib.mkIf (cfg.enable && cfg.containers.enable) {
     virtualisation.oci-containers.containers = {
+      garage-frame = lib.mkIf cfg.frame.enable {
+        image = "ghcr.io/michaelvessia/garage-frame:latest@sha256:dcfc82a641dca226cc6aaf55784e41c5e81c32d9bb3e77033441c6a77bc99e3e";
+        ports = ["${toString services.frame.port}:8080"];
+        volumes = ["/opt/garage-frame/frame.env:/run/frame/frame.env:ro"];
+        environment = {
+          FRAME_ENV_FILE = "/run/frame/frame.env";
+          FRAME_WEB_ROOT = "/app/web/dist";
+          OTEL_EXPORTER_OTLP_ENDPOINT = "http://host.docker.internal:14318";
+          OTEL_TRACES_EXPORTER = "otlp";
+        };
+        extraOptions = [
+          "--read-only"
+          "--add-host=host.docker.internal:host-gateway"
+          "--stop-timeout=10"
+          "--health-cmd=bun -e 'const r = await fetch(\"http://127.0.0.1:8080/health\"); if (!r.ok) process.exit(1)'"
+          "--health-interval=30s"
+          "--health-timeout=5s"
+          "--health-start-period=10s"
+          "--health-retries=3"
+        ];
+      };
+
       homelab-uptimekuma = {
         image = "louislam/uptime-kuma:2.5.5";
         ports = ["${cfg.hostIp}:${toString services.uptimekuma.port}:3001"];
