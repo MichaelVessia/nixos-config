@@ -39,7 +39,6 @@ in {
 
     initContent = ''
       export PATH="/opt/homebrew/bin:$PATH:$HOME/bin:$HOME/.local/bin:$HOME/.bun/bin"
-      export NH_FLAKE="$HOME/nixos-config"
       export SOPS_AGE_KEY_FILE="$HOME/.config/sops/age/keys.txt"
 
       # fzf settings - use fd for faster file search
@@ -52,22 +51,22 @@ in {
       SECRETS_DIR="/run/secrets"
       [ -d "$HOME/.config/sops-nix/secrets" ] && SECRETS_DIR="$HOME/.config/sops-nix/secrets"
 
-      [ -f "$SECRETS_DIR/paperless_url" ] && export PAPERLESS_URL="$(cat "$SECRETS_DIR/paperless_url")"
-      [ -f "$SECRETS_DIR/paperless_token" ] && export PAPERLESS_TOKEN="$(cat "$SECRETS_DIR/paperless_token")"
-      [ -f "$SECRETS_DIR/hass_server" ] && export HASS_SERVER="$(cat "$SECRETS_DIR/hass_server")"
-      [ -f "$SECRETS_DIR/hass_token" ] && export HASS_TOKEN="$(cat "$SECRETS_DIR/hass_token")"
-      [ -f "$SECRETS_DIR/freshrss_api_user" ] && export FRESHRSS_API_USER="$(cat "$SECRETS_DIR/freshrss_api_user")"
-      [ -f "$SECRETS_DIR/freshrss_api_password" ] && export FRESHRSS_API_PASSWORD="$(cat "$SECRETS_DIR/freshrss_api_password")"
-      [ -f "$SECRETS_DIR/freshrss_url" ] && export FRESHRSS_URL="$(cat "$SECRETS_DIR/freshrss_url")"
-      [ -f "$SECRETS_DIR/kuma_url" ] && export KUMA_URL="$(cat "$SECRETS_DIR/kuma_url")"
-      [ -f "$SECRETS_DIR/kuma_username" ] && export KUMA_USERNAME="$(cat "$SECRETS_DIR/kuma_username")"
-      [ -f "$SECRETS_DIR/kuma_password" ] && export KUMA_PASSWORD="$(cat "$SECRETS_DIR/kuma_password")"
-      [ -f "$SECRETS_DIR/tailscale_oauth_client_id" ] && export TAILSCALE_OAUTH_CLIENT_ID="$(cat "$SECRETS_DIR/tailscale_oauth_client_id")"
-      [ -f "$SECRETS_DIR/tailscale_oauth_client_secret" ] && export TAILSCALE_OAUTH_CLIENT_SECRET="$(cat "$SECRETS_DIR/tailscale_oauth_client_secret")"
-      [ -f "$SECRETS_DIR/healthchecks_api_key" ] && export HEALTHCHECKS_API_KEY="$(cat "$SECRETS_DIR/healthchecks_api_key")"
-      [ -f "$SECRETS_DIR/unifi_api_key" ] && export UNIFI_API_KEY="$(cat "$SECRETS_DIR/unifi_api_key")"
-      [ -f "$SECRETS_DIR/flocasts_npm_token" ] && export FLOCASTS_NPM_TOKEN="$(cat "$SECRETS_DIR/flocasts_npm_token")"
-      [ -f "$SECRETS_DIR/github_token" ] && export GITHUB_TOKEN="$(cat "$SECRETS_DIR/github_token")"
+      [ -f "$SECRETS_DIR/paperless_url" ] && export PAPERLESS_URL="$(<"$SECRETS_DIR/paperless_url")"
+      [ -f "$SECRETS_DIR/paperless_token" ] && export PAPERLESS_TOKEN="$(<"$SECRETS_DIR/paperless_token")"
+      [ -f "$SECRETS_DIR/hass_server" ] && export HASS_SERVER="$(<"$SECRETS_DIR/hass_server")"
+      [ -f "$SECRETS_DIR/hass_token" ] && export HASS_TOKEN="$(<"$SECRETS_DIR/hass_token")"
+      [ -f "$SECRETS_DIR/freshrss_api_user" ] && export FRESHRSS_API_USER="$(<"$SECRETS_DIR/freshrss_api_user")"
+      [ -f "$SECRETS_DIR/freshrss_api_password" ] && export FRESHRSS_API_PASSWORD="$(<"$SECRETS_DIR/freshrss_api_password")"
+      [ -f "$SECRETS_DIR/freshrss_url" ] && export FRESHRSS_URL="$(<"$SECRETS_DIR/freshrss_url")"
+      [ -f "$SECRETS_DIR/kuma_url" ] && export KUMA_URL="$(<"$SECRETS_DIR/kuma_url")"
+      [ -f "$SECRETS_DIR/kuma_username" ] && export KUMA_USERNAME="$(<"$SECRETS_DIR/kuma_username")"
+      [ -f "$SECRETS_DIR/kuma_password" ] && export KUMA_PASSWORD="$(<"$SECRETS_DIR/kuma_password")"
+      [ -f "$SECRETS_DIR/tailscale_oauth_client_id" ] && export TAILSCALE_OAUTH_CLIENT_ID="$(<"$SECRETS_DIR/tailscale_oauth_client_id")"
+      [ -f "$SECRETS_DIR/tailscale_oauth_client_secret" ] && export TAILSCALE_OAUTH_CLIENT_SECRET="$(<"$SECRETS_DIR/tailscale_oauth_client_secret")"
+      [ -f "$SECRETS_DIR/healthchecks_api_key" ] && export HEALTHCHECKS_API_KEY="$(<"$SECRETS_DIR/healthchecks_api_key")"
+      [ -f "$SECRETS_DIR/unifi_api_key" ] && export UNIFI_API_KEY="$(<"$SECRETS_DIR/unifi_api_key")"
+      [ -f "$SECRETS_DIR/flocasts_npm_token" ] && export FLOCASTS_NPM_TOKEN="$(<"$SECRETS_DIR/flocasts_npm_token")"
+      [ -f "$SECRETS_DIR/github_token" ] && export GITHUB_TOKEN="$(<"$SECRETS_DIR/github_token")"
 
 
       # share [PORT] [DIR] — serve a directory over HTTP and expose it via a
@@ -115,7 +114,6 @@ in {
       # Verbosity and qol
       cp = "cp -v";
       ddf = "df -h";
-      etc = "erd -H";
       mkdir = "mkdir -p";
       mv = "mv -v";
       rm = "rm -v";
@@ -128,14 +126,6 @@ in {
         NIXOS_CONFIG = "$HOME/nixos-config";
         TMPDIR = "$HOME/.cache/tmp";
         NH_FLAKE = "$HOME/nixos-config"; # for nh on all platforms
-        # Homelab and garage frame deploy target (hearth). Credentials live on the host.
-        FRAME_DOCKER_HOST = "ssh://root@192.168.1.200";
-        FRAME_URL = "http://192.168.1.200:8080";
-        FRAME_SWARM_ADVERTISE_ADDR = "192.168.1.200";
-        HOMELAB_DOCKER_HOST = "ssh://root@192.168.1.200";
-        HOMELAB_HOST_IP = "192.168.1.200";
-        HOMELAB_BIND_IP = "127.0.0.1";
-        HOMELAB_ENABLE_DRI = "true";
       }
       // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
         # agent-browser launches Brave instead of its bundled Chromium, so

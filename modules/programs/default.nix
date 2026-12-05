@@ -21,6 +21,5 @@
     ./kuma-cli.nix
     ./t3.nix
     ./karabiner.nix
-    ./raycast.nix
   ];
 }

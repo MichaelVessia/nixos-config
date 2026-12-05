@@ -50,7 +50,6 @@
       inputs.home-manager.follows = "home-manager";
     };
     paperless-cli.url = "github:MichaelVessia/paperless-cli";
-    subq.url = "github:MichaelVessia/subq";
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -29,7 +29,6 @@
       ncdu # disk usage
       curl
       wget
-      pkgs-unstable.gws # Google Workspace CLI; only in unstable
       (pkgs.callPackage ./linear-cli {}) # Linear CLI
       lefthook
       # Note: atuin, zoxide, fzf, eza, and bat are configured as programs in shell.nix for shell integration
@@ -64,7 +63,6 @@
 
       btop # replacement of htop/nmon
       difftastic # structural git diff viewer
-      lazydocker # terminal UI for docker
       lsof # list open files
 
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.agent-browser
@@ -75,7 +73,6 @@
     ++ lib.optionals stdenv.hostPlatform.isLinux [
       pkgs-unstable.signal-desktop # Signal expires old builds; keep it on the rolling package set.
       wl-clipboard # clipboard provider for wayland (required for neovim clipboard integration)
-      xclip # X11 clipboard provider
       iotop # io monitoring
       iftop # network monitoring
       strace # system call monitoring

@@ -47,7 +47,6 @@ in {
       "aws-vpn-client"
       "brave-browser"
       "claude" # Desktop app; llm-agents claude-desktop is currently Linux-only
-      "cursor"
       "figma"
       "ghostty"
       "google-drive"
