@@ -233,6 +233,10 @@ in
       enableCalendarEvents = false;
     };
 
+    # Without a Qt platform theme, Quickshell uses QGenericUnixTheme with an
+    # empty icon theme name and cannot resolve named tray icons like Hex.
+    systemd.user.services.dms.Service.Environment = ["QT_QPA_PLATFORMTHEME=gtk3"];
+
     # DMS emits obsolete `include optional=true` syntax that niri 25.11 rejects.
     # Keep the same include order, but override the generated wrapper with
     # current niri include syntax until upstream updates its Home Manager module.
@@ -330,6 +334,7 @@ in
         environment = {
           NIXOS_OZONE_WL = "1";
           QT_QPA_PLATFORM = "wayland";
+          QT_QPA_PLATFORMTHEME = "gtk3";
           QT_WAYLAND_DISABLE_WINDOWDECORATION = "1";
           GDK_BACKEND = "wayland";
           MOZ_ENABLE_WAYLAND = "1";
