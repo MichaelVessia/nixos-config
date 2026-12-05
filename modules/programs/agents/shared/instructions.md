@@ -21,8 +21,7 @@
 # Git
 
 - Never use `--no-verify` to bypass commit hooks unless explicitly instructed.
-- dcg blocks `git worktree remove`. Use `worktree-gc <path>...` to remove
-  linked worktrees. Remove a worktree that you created when its work is pushed.
+- Remove a worktree that you created when its work is pushed.
 
 # Issue Tracking
 
@@ -105,21 +104,4 @@
 - Search and file notes by subject across PARA. Use FloSports for work notes.
   General and Personal labels record earlier locations. Update the current note,
   check the result, and link to it.
-- If an Executor cannot reach Trilium, report which connection failed. Ask
-  before saving a new note in an old vault, so there is one current copy.
-
-## Explicit Obsidian requests
-
-Use these rules when the user specifically requests a local vault or its files.
-
-- Use `~/vaults/brain` for reviewed general knowledge shared across work and
-  personal devices. Do not put work details or private information there.
-- Use `~/vaults/flosports` for work context. It is shared only between flomac
-  and foundry. Use `~/vaults/private` for personal context on personal devices.
-- Read the selected vault's `AGENTS.md` before writing. If the vault is absent,
-  do not substitute another vault or create a private vault on a work device.
-- Choose the vault by content, not the current computer or repository. If the
-  destination is ambiguous or the note mixes categories, ask the user and wait
-  before creating or updating any note. Do not save to a default vault first.
-- If a requested brain note contains work or private details, ask what to remove
-  or which restricted vault to use before saving.
+- If an Executor cannot reach Trilium, report which connection failed.

@@ -33,8 +33,6 @@
   agentHarnesses.cliproxyHub.enable = false;
   agentHarnesses.pstack.modelsFile = ../../modules/programs/agents/shared/pstack-models-personal.md;
 
-  vaults.profile = "personal";
-
   home.username = "michaelvessia";
   home.homeDirectory = "/home/michaelvessia";
 }

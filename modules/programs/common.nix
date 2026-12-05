@@ -43,9 +43,6 @@
       nh # nix helper - better CLI for nixos-rebuild/darwin-rebuild
       pkgs-unstable.devbox # portable development environments; repos pin devbox.lock to newer releases than stable ships
 
-      # productivity
-      obsidian # note-taking and knowledge management
-
       # terminal emulators
       tmux # DMS uses it as its terminal multiplexer
 

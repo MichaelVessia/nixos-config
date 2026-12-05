@@ -14,12 +14,9 @@
     ../../modules/programs/git.nix
     ../../modules/programs/shell.nix
     ../../modules/programs/ssh.nix
-    ../../modules/programs/vaults.nix
     ../../modules/programs/t3.nix
     ../../modules/secrets/foundry.nix
   ];
-
-  vaults.profile = "work";
 
   # EC2 Dev Machine. Only flomac and foundry may reach it.
   programs.ssh.settings."dev-machine" = {
@@ -57,6 +54,5 @@
     sops
     age
     ssh-to-age
-    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
   ];
 }

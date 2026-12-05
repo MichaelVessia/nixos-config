@@ -16,22 +16,12 @@
     ../../modules/programs/git.nix
     ../../modules/programs/shell.nix
     ../../modules/programs/ssh.nix
-    ../../modules/programs/vaults.nix
   ];
 
   scripts.groups = ["git"];
 
   # dev-machine has no sops key. Copy the hub client key here by hand.
   agentHarnesses.cliproxyHub.keyFile = "/home/michaelvessia/.config/cliproxyapi/access-key";
-
-  agentSkills.personal = [
-    "agent-browser"
-    "effect-program-design"
-    "leaving-pr-comments"
-    "pstack-sync"
-  ];
-
-  vaults.profile = "work";
 
   # shell.nix defaults to nvim, which comes from nvf. NixOS installs nano.
   home.sessionVariables = {
@@ -65,6 +55,5 @@
     pkgs-unstable.devbox # repos pin devbox.lock to newer releases than stable ships
     (pkgs-unstable.callPackage ../../modules/programs/pup {}) # Datadog API CLI; needs newer rustc than 25.11 ships
     inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.agent-browser
-    inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
   ];
 }

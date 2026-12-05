@@ -15,8 +15,6 @@
     ../../modules/secrets/flomac.nix
   ];
 
-  vaults.profile = "work";
-
   home.username = "michael.vessia";
   home.homeDirectory = "/Users/michael.vessia";
 

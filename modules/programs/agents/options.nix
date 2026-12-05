@@ -5,6 +5,8 @@
   ...
 }: {
   # Only personal hosts reach the homelab Executor.
+  options.agentHarnesses.claude.enable = lib.mkEnableOption "the Claude Code harness";
+
   options.agentHarnesses.executor.enable = lib.mkEnableOption "the personal Executor MCP server";
 
   options.agentHarnesses.executor.origin = lib.mkOption {

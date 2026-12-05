@@ -2,7 +2,6 @@
   config,
   lib,
   inputs,
-  enableHomelabSkills,
   ...
 }: let
   # Enumerate personal skills from the source dir so we can declare one
@@ -12,31 +11,18 @@
   dirNames = path:
     lib.attrNames (lib.filterAttrs (_: type: type == "directory") (builtins.readDir path));
   personalSkillNames = dirNames ./shared/skills;
-  homelabSkillNames = [
-    "freshrss"
-    "home-assistant-manager"
-    "homelab"
-    "homepage-add"
-    "immich-albums"
-    "paperless"
-    "uptime-kuma"
-  ];
-  defaultPersonalSkillNames =
-    if enableHomelabSkills
-    then personalSkillNames
-    else lib.subtractLists homelabSkillNames personalSkillNames;
-
   skillNames = config.agentSkills.personal;
 
   # Point each per-tool symlink at the agent-skills bundle directly.
   # Going through `~/.agents/skills/${name}` via `mkOutOfStoreSymlink` made
   # home-manager's activation collapse the recursive `.agents/skills` target
   # and the per-tool entries onto each other, producing a symlink loop.
-  perToolSkillDirs = [
-    ".claude/skills"
-    ".codex/skills"
-    ".gemini/config/skills"
-  ];
+  perToolSkillDirs =
+    lib.optionals config.agentHarnesses.claude.enable [".claude/skills"]
+    ++ [
+      ".codex/skills"
+      ".gemini/config/skills"
+    ];
 
   perSkillSymlinks = prefix:
     lib.listToAttrs (map (name: {
@@ -49,7 +35,7 @@ in {
 
   options.agentSkills.personal = lib.mkOption {
     type = lib.types.listOf (lib.types.enum personalSkillNames);
-    default = defaultPersonalSkillNames;
+    default = personalSkillNames;
     description = "Personal skills from shared/skills to install.";
   };
 
@@ -88,7 +74,7 @@ in {
       # an old directory link into the read-only store when a skill adds files.
       {".agents/skills".enable = false;}
       // perSkillSymlinks ".agents/skills"
-      // perSkillSymlinks ".claude/skills"
+      // lib.optionalAttrs config.agentHarnesses.claude.enable (perSkillSymlinks ".claude/skills")
       // perSkillSymlinks ".codex/skills"
       // perSkillSymlinks ".gemini/config/skills";
   };

@@ -15,7 +15,6 @@
     ./media.nix
     ./shell.nix
     ./ssh.nix
-    ./vaults.nix
     ./paperless-cli.nix
     ./hass-cli.nix
     ./kuma-cli.nix

@@ -90,159 +90,6 @@
     '';
   };
 
-  # Removes linked git worktrees for agents. dcg blocks every
-  # `git worktree remove`, and its allowlist cannot scope a path, so the safety
-  # checks live here: each target must be a linked worktree root, have no
-  # changes or untracked files, have no process inside it, and keep its HEAD
-  # reachable from a ref. Never forces. Checks every path before removing any.
-  worktree-gc = pkgs.writeShellApplication {
-    name = "worktree-gc";
-    runtimeInputs = [pkgs.git pkgs.coreutils];
-    text = ''
-      fail() {
-        echo "worktree-gc: $*" >&2
-        exit 1
-      }
-
-      check() {
-        path="$(realpath -e "$1")" || fail "no such path: $1"
-
-        [ "$(git -C "$path" rev-parse --show-toplevel)" = "$path" ] || fail "not a worktree root: $path"
-        git_dir="$(realpath -e "$(git -C "$path" rev-parse --git-dir)")"
-        common_dir="$(realpath -e "$(git -C "$path" rev-parse --git-common-dir)")"
-        [ "$git_dir" != "$common_dir" ] || fail "main worktree, not a linked worktree: $path"
-
-        [ -z "$(git -C "$path" status --porcelain --untracked-files=all)" ] || fail "has changes or untracked files: $path"
-        if ! git -C "$path" symbolic-ref -q HEAD > /dev/null; then
-          [ -n "$(git -C "$path" for-each-ref --contains HEAD --count=1)" ] || fail "detached HEAD not reachable from any ref: $path"
-        fi
-
-        for cwd in /proc/[0-9]*/cwd; do
-          target="$(readlink "$cwd" 2> /dev/null)" || continue
-          case "$target/" in
-            "$path"/*)
-              pid="''${cwd#/proc/}"
-              fail "process ''${pid%/cwd} is using $path"
-              ;;
-          esac
-        done
-      }
-
-      [ "$#" -ge 1 ] || fail "usage: worktree-gc <worktree-path>..."
-      for arg in "$@"; do check "$arg"; done
-
-      for arg in "$@"; do
-        path="$(realpath -e "$arg")"
-        common_dir="$(realpath -e "$(git -C "$path" rev-parse --git-common-dir)")"
-        git -C "$common_dir" worktree remove "$path"
-        git -C "$common_dir" worktree prune
-        echo "removed $path"
-      done
-    '';
-  };
-
-  # Destructive Command Guard - blocks dangerous commands for AI agents
-  # https://github.com/Dicklesworthstone/destructive_command_guard
-  dcg = let
-    version = "0.2.15";
-    platform =
-      {
-        x86_64-linux = {
-          target = "x86_64-unknown-linux-gnu";
-          sha256 = "9995596fddc65d686875fc04a8d2c47d0dd4b21b42e33d7dbd3c5d2d2dd9bb6a";
-        };
-        aarch64-linux = {
-          target = "aarch64-unknown-linux-gnu";
-          sha256 = "da71dfe727fc0390df32d36c3766b78b658606c87de888cde1aea72eea17d2d4";
-        };
-        x86_64-darwin = {
-          target = "x86_64-apple-darwin";
-          sha256 = "808b76b49497757a0614ac8bf6a1aeb792c575dfaa691a8e8852305cca8d1ff0";
-        };
-        aarch64-darwin = {
-          target = "aarch64-apple-darwin";
-          sha256 = "e205a9090dd0defa5b93af4e0c9f555623da760b07da30b6aa4619056922251e";
-        };
-      }
-      .${
-        pkgs.stdenv.hostPlatform.system
-      };
-  in
-    pkgs.stdenv.mkDerivation {
-      pname = "destructive-command-guard";
-      inherit version;
-
-      src = pkgs.fetchurl {
-        url = "https://github.com/Dicklesworthstone/destructive_command_guard/releases/download/v${version}/dcg-${platform.target}.tar.xz";
-        sha256 = platform.sha256;
-      };
-
-      nativeBuildInputs = [pkgs.xz];
-
-      unpackPhase = ''
-        tar -xf $src
-      '';
-
-      installPhase = ''
-        mkdir -p $out/bin
-        cp dcg $out/bin/
-        chmod +x $out/bin/dcg
-      '';
-
-      meta = {
-        description = "High-performance hook for AI agents that blocks destructive commands";
-        homepage = "https://github.com/Dicklesworthstone/destructive_command_guard";
-        platforms = ["x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin"];
-      };
-    };
-
-  # dcg config as Nix attrset
-  dcgConfig = {
-    packs = {
-      enabled = [
-        # Core
-        "core.git"
-        "strict_git"
-        "core.filesystem"
-        # Cloud & CDN
-        "cloud.aws"
-        "storage.s3"
-        "dns.cloudflare"
-        "apigateway.aws"
-        # Containers & Orchestration
-        "containers.docker"
-        "kubernetes.kubectl"
-        "kubernetes.helm"
-        # Databases
-        "database.postgresql"
-        "database.redis"
-        "database.sqlite"
-        # Infrastructure
-        "infrastructure.terraform"
-        # CI/CD
-        "cicd.github_actions"
-        # Monitoring
-        "monitoring.datadog"
-        # Messaging
-        "messaging.sqs_sns"
-        # Search
-        "search.opensearch"
-        # Remote Access
-        "remote.ssh"
-        "remote.scp"
-        # Payments
-        "payment.stripe"
-        # Feature Flags
-        "featureflags.launchdarkly"
-      ];
-    };
-    agents = {
-      claude-code = {
-        trust_level = "medium";
-      };
-    };
-  };
-
   sharedInstructions = builtins.readFile ../shared/instructions.md;
 
   mcpServersFile = (pkgs.formats.json {}).generate "claude-mcp-servers.json" (
@@ -285,19 +132,10 @@
     disableClaudeAiConnectors = true;
     skipDangerousModePermissionPrompt = true;
     enabledPlugins = {
-      "codex@openai-codex" = true;
       "t3-pstack@t3-pstack" = true;
       # floai's SessionStart hook asks every session to install the flo CLI, which this setup does not use.
       "floai@synced" = false;
       "floai@flocasts" = false;
-    };
-    extraKnownMarketplaces = {
-      openai-codex = {
-        source = {
-          source = "github";
-          repo = "openai/codex-plugin-cc";
-        };
-      };
     };
     statusLine = {
       type = "command";
@@ -312,17 +150,6 @@
               command = "claude-direnv-env";
               # The devbox init hook runs pnpm install.
               timeout = 300;
-            }
-          ];
-        }
-      ];
-      PreToolUse = [
-        {
-          matcher = "Bash";
-          hooks = [
-            {
-              type = "command";
-              command = "dcg";
             }
           ];
         }
@@ -385,7 +212,6 @@
         "Bash(nh home:*)"
         "Bash(nh search:*)"
         "Bash(curl:*)"
-        "Bash(wget:*)"
         "Bash(ls:*)"
         "Bash(cat:*)"
         "Bash(head:*)"
@@ -406,11 +232,9 @@
         "Bash(rm:*)"
         "Bash(grep:*)"
         "Bash(rg:*)"
-        "Bash(ag:*)"
         "Bash(sed:*)"
         "Bash(awk:*)"
         "Bash(jq:*)"
-        "Bash(yq:*)"
         "Bash(which:*)"
         "Bash(whereis:*)"
         "Bash(type:*)"
@@ -435,7 +259,6 @@
         "Bash(yarn:*)"
         "Bash(bun:*)"
         "Bash(node:*)"
-        "Bash(deno:*)"
         "Bash(tsc:*)"
         "Bash(tsx:*)"
         "Bash(python:*)"
@@ -446,15 +269,7 @@
         "Bash(rustc:*)"
         "Bash(go:*)"
         "Bash(make:*)"
-        "Bash(cmake:*)"
-        "Bash(just:*)"
         "Bash(docker:*)"
-        "Bash(docker-compose:*)"
-        "Bash(kubectl:*)"
-        "Bash(terraform:*)"
-        "Bash(ldd:*)"
-        "Bash(nm:*)"
-        "Bash(objdump:*)"
         "Bash(strings:*)"
         "Bash(stat:*)"
         "Bash(du:*)"
@@ -465,7 +280,6 @@
         "Bash(man:*)"
         "WebSearch"
         "WebFetch(domain:*)"
-        "Read(//nix/store/**)"
         "Read(**)"
       ];
     };
@@ -482,13 +296,9 @@
   ));
 in {
   config = {
-    home.file = {
-      ".claude/CLAUDE.md".text = sharedInstructions;
-      ".claude/agents" = {
-        source = ./agents;
-        recursive = true;
-      };
-    };
+    agentHarnesses.claude.enable = true;
+
+    home.file.".claude/CLAUDE.md".text = sharedInstructions;
 
     # Copy Claude config as a regular file (not symlink)
     home.activation.claudeConfig = lib.hm.dag.entryAfter ["writeBoundary"] ''
@@ -522,17 +332,12 @@ in {
       rm -f "$temporary_file"
     '';
 
-    # Claude CLI + helper binaries + dcg in PATH for hooks and manual use
+    # Claude CLI + helper binaries in PATH for hooks and manual use
     home.packages = [
       inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code
       claude-statusline
       claude-direnv-env
-      worktree-gc
-      dcg
       pkgs.nodejs
     ];
-
-    # dcg config
-    xdg.configFile."dcg/config.toml".source = (pkgs.formats.toml {}).generate "dcg-config.toml" dcgConfig;
   };
 }
