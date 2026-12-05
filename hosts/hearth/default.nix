@@ -155,14 +155,10 @@ in {
     }
     @maple host maple.${domain}
     handle @maple {
-      route {
-        @ingest path /v1/metrics /v1/logs /v1/traces
-        respond @ingest 403
-        reverse_proxy https://${config.homelab.hostIp} {
-          header_up Host maple.${domain}
-          transport http {
-            tls_server_name maple.${domain}
-          }
+      reverse_proxy https://${config.homelab.hostIp} {
+        header_up Host maple.${domain}
+        transport http {
+          tls_server_name maple.${domain}
         }
       }
     }

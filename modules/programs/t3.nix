@@ -28,27 +28,55 @@
 # stall on swap.
 {
   lib,
+  osConfig,
   pkgs,
   ...
-}: {
-  config = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
-    xdg.configFile."systemd/user/t3code.service.d/90-nix.conf".text = ''
-      [Service]
-      Environment=T3CODE_TAILSCALE_SERVE=true
-      MemoryLow=2G
-      MemoryMax=8G
-      MemorySwapMax=1G
-    '';
+}: let
+  otlpEnv =
+    (import ./t3-otlp.nix)
+    // {OTEL_RESOURCE_ATTRIBUTES = "host.name=${osConfig.networking.hostName}";};
+  setLaunchdEnv = lib.concatStringsSep "\n" (lib.mapAttrsToList (name: value: "/bin/launchctl setenv ${name} ${lib.escapeShellArg value}") otlpEnv);
+in {
+  config = lib.mkMerge [
+    (lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+      xdg.configFile."systemd/user/t3code.service.d/90-nix.conf".text = ''
+        [Service]
+        Environment=T3CODE_TAILSCALE_SERVE=true
+        ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: value: "Environment=${name}=${value}") otlpEnv)}
+        MemoryLow=2G
+        MemoryMax=8G
+        MemorySwapMax=1G
+      '';
 
-    xdg.configFile."systemd/user/app-t3code.slice.d/90-nix.conf".text = ''
-      [Slice]
-      MemoryMax=60%
-      MemorySwapMax=1G
-    '';
+      xdg.configFile."systemd/user/app-t3code.slice.d/90-nix.conf".text = ''
+        [Slice]
+        MemoryMax=60%
+        MemorySwapMax=1G
+      '';
 
-    xdg.configFile."systemd/user/t3code-codex-.scope.d/90-nix.conf".text = ''
-      [Scope]
-      OOMPolicy=continue
-    '';
-  };
+      xdg.configFile."systemd/user/t3code-codex-.scope.d/90-nix.conf".text = ''
+        [Scope]
+        OOMPolicy=continue
+      '';
+    })
+
+    (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+      home.sessionVariables = otlpEnv;
+
+      launchd.agents.t3code-otlp-env = {
+        enable = true;
+        config = {
+          ProgramArguments = ["/bin/sh" "-ec" setLaunchdEnv];
+          RunAtLoad = true;
+        };
+      };
+
+      # Apply the variables before reload returns, even if the agent is unchanged.
+      home.activation.t3codeOtlpEnv = lib.hm.dag.entryAfter ["setupLaunchAgents"] ''
+        if /bin/launchctl print "gui/$UID" >/dev/null 2>&1; then
+          run /bin/sh -ec ${lib.escapeShellArg setLaunchdEnv}
+        fi
+      '';
+    })
+  ];
 }

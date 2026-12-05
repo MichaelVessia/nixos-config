@@ -27,6 +27,8 @@
     poller.quiet = true;
   };
 in {
+  hostMetrics.journald.enable = false;
+
   networking.firewall.interfaces = {
     docker0.allowedTCPPorts = [appOtlpHttpPort];
     "br-+".allowedTCPPorts = [appOtlpHttpPort];

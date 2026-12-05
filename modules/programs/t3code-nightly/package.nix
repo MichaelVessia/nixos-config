@@ -4,6 +4,7 @@
   fetchurl,
   providerPackages,
 }: let
+  otlpEnv = import ../t3-otlp.nix;
   pname = "t3code-desktop";
   version = "0.1.12-nightly.20261121.5024";
   src = fetchurl {
@@ -20,6 +21,11 @@ in
     profile = ''
       export PATH=${lib.makeBinPath providerPackages}:"$PATH"
       export T3CODE_DISABLE_AUTO_UPDATE=true
+      ${lib.concatStringsSep "\n" (lib.mapAttrsToList (name: value: "export ${name}=${lib.escapeShellArg value}") otlpEnv)}
+      case ",''${OTEL_RESOURCE_ATTRIBUTES:-}," in
+        *,host.name=*) ;;
+        *) export OTEL_RESOURCE_ATTRIBUTES="''${OTEL_RESOURCE_ATTRIBUTES:+$OTEL_RESOURCE_ATTRIBUTES,}host.name=$(uname -n)" ;;
+      esac
     '';
     extraInstallCommands = ''
       desktop_file="$(find ${contents} -maxdepth 1 -name '*.desktop' | head -n 1)"

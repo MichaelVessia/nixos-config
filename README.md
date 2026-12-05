@@ -208,7 +208,7 @@ user has none.
 set `DEVM_AWS_PROFILE`), `devm apply`, and `devm destroy`. Run `devm help` for
 the list. `ssh dev-machine` reaches the box over Tailscale.
 
-## Host metrics in Maple
+## Host telemetry in Maple
 
 The shared collector sends CPU, memory, filesystem, disk, network, load, and
 process metrics every 30 seconds to Maple over OTLP HTTP at
@@ -219,7 +219,23 @@ inbound ports on the monitored hosts.
 NixOS uses `modules/host-metrics.nix`. Flomac uses
 `modules/host-metrics-darwin.nix` and a root launchd daemon with logs in
 `/var/log/otelcol-host-metrics.log`. Darwin omits paging and created-process
-metrics. The Framework13 development VM disables host metrics.
+metrics. The Framework13 development VM disables the collector.
+
+The NixOS collector on `framework13`, `forge`, and `foundry` sends
+system-wide journal warnings and higher severities to Maple. It also sends
+notice and info entries from `t3code.service`, `tailscaled.service`, and
+`sshd.service`. To find these entries in Maple, filter by
+`service.name=<hostname>-journal`. Hearth has its own journal and Docker log
+pipeline.
+
+T3 Code sends traces, metrics, and logs to Maple on `framework13`, `forge`,
+`foundry`, and `flomac`. Caddy adds the ingest key for allowed sources.
+Flomac and Foundry route `maple.home.vessia.net` through Tailscale Serve on
+Hearth (`100.97.48.31`). This route supports OTLP at home and away. The Tailscale
+ACL permits access to `group:admins`, `tag:work-foundry`, and `tag:work-flomac`.
+
+After `reload`, restart T3 Code on macOS to load the new OTLP environment
+variables. On Linux, run `systemctl --user restart t3code.service`.
 
 ## Directory Structure
 
