@@ -39,6 +39,9 @@
   # Use gnome-keyring for secrets
   services.gnome.gnome-keyring.enable = true;
 
+  # Persist and broadcast GSettings (such as color-scheme) to xdg-desktop-portal.
+  programs.dconf.enable = true;
+
   # Polkit agent for authentication dialogs
   security.polkit.enable = true;
 

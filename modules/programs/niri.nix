@@ -235,7 +235,11 @@ in
 
     # Without a Qt platform theme, Quickshell uses QGenericUnixTheme with an
     # empty icon theme name and cannot resolve named tray icons like Hex.
-    systemd.user.services.dms.Service.Environment = ["QT_QPA_PLATFORMTHEME=gtk3"];
+    # GSETTINGS_SCHEMA_DIR lets DMS sync org.gnome.desktop.interface color-scheme.
+    systemd.user.services.dms.Service.Environment = [
+      "QT_QPA_PLATFORMTHEME=gtk3"
+      "GSETTINGS_SCHEMA_DIR=${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}/glib-2.0/schemas"
+    ];
 
     # DMS emits obsolete `include optional=true` syntax that niri 25.11 rejects.
     # Keep the same include order, but override the generated wrapper with
