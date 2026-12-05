@@ -196,11 +196,9 @@ without GitHub credentials, so the host must not use private inputs such as
 first access (Session Manager, then `sudo tailscale up`), and keep Tailscale
 and sshd enabled, or the box becomes unreachable once `bootstrap_access` is off.
 
-`users/dev-machine/home.nix` keeps only Claude Code, Codex, the shell
-and Git modules, a short skill list (`agentSkills.personal`), and some
-`scripts/` groups (`scripts.groups`). Agents write notes to the local
-`~/vaults/flosports`, which does not sync. Sudo needs no password because the
-user has none.
+`users/dev-machine/home.nix` keeps Claude Code, Codex, Grok, the shell and Git
+modules, and selected `scripts/` groups (`scripts.groups`). Sudo needs no
+password because the user has none.
 
 `devm` (`scripts/dev-machine/devm`) wraps the floai workflow and the box:
 `devm start`, `devm stop`, `devm ssh`, `devm rebuild` (switch to this flake's
@@ -410,6 +408,3 @@ nix develop  # auto-installs via shellHook
 Use [Trilium](https://notes.home.vessia.net) for notes. In Chromium, use the
 Trilium Web Clipper to save a page to Resources → Clippings. Each browser profile
 needs its own connection to the server. Use the same clipper to save X posts.
-
-The original Obsidian vaults remain on disk. Local capture tools can still write
-to these vaults. The fleet configuration no longer shares them with Syncthing.

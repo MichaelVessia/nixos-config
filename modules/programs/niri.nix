@@ -7,16 +7,8 @@
   pkgs,
   pkgs-unstable,
   inputs,
-  osConfig ? null,
   ...
 }: let
-  hostname =
-    if osConfig != null
-    then osConfig.networking.hostName
-    else null;
-
-  desktopShell = "dank";
-  useDank = desktopShell == "dank";
   dmsNiriIncludeFiles = ["alttab" "binds" "colors" "layout" "outputs" "wpblur"];
   dmsNiriConfigText = borderEnabled:
     builtins.concatStringsSep "\n" (
@@ -220,7 +212,7 @@ in
     home.file."Pictures/Screenshots/.keep".text = "";
     home.file."Videos/.keep".text = "";
 
-    programs.dank-material-shell = lib.mkIf useDank {
+    programs.dank-material-shell = {
       enable = true;
       package = dmsPackage;
       quickshell.package = pkgs-unstable.quickshell;
@@ -244,28 +236,17 @@ in
     # DMS emits obsolete `include optional=true` syntax that niri 25.11 rejects.
     # Keep the same include order, but override the generated wrapper with
     # current niri include syntax until upstream updates its Home Manager module.
-    xdg.configFile."niri-config-dms" = lib.mkIf useDank {
+    xdg.configFile."niri-config-dms" = {
       target = "niri/config.kdl";
       text = lib.mkForce (dmsNiriConfigText config.programs.niri.settings.layout.border.enable);
     };
 
     # Packages needed for niri desktop environment
     home.packages = with pkgs; [
-      # Clipboard
-      wl-clipboard
       cliphist
-
-      # Screenshot/recording tools
       grim
       slurp
-      # Notifications
       libnotify
-
-      # System tray applets
-      networkmanagerapplet
-      blueman
-
-      # Authentication
       polkit_gnome
     ];
 
@@ -377,16 +358,6 @@ in
           # Float file picker dialogs
           {
             matches = [{app-id = "^xdg-desktop-portal.*$";}];
-            open-floating = true;
-          }
-          # Float blueman
-          {
-            matches = [{app-id = "^blueman-manager$";}];
-            open-floating = true;
-          }
-          # Float nm-connection-editor
-          {
-            matches = [{app-id = "^nm-connection-editor$";}];
             open-floating = true;
           }
           # Fullscreen Stardew Valley

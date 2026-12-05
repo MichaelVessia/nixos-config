@@ -131,10 +131,8 @@
 
           modules = [
             ./hosts/framework13/default.nix
-            ./modules/secrets
 
             nixos-hardware.nixosModules.framework-12th-gen-intel
-            sops-nix.nixosModules.sops
 
             # make home-manager as a module of nixos
             # so that home-manager configuration will be deployed automatically when executing `nixos-rebuild switch`
@@ -168,8 +166,6 @@
           system = "x86_64-linux";
           modules = [
             ./hosts/forge
-            ./modules/secrets
-            sops-nix.nixosModules.sops
             home-manager.nixosModules.home-manager
             {
               home-manager.useGlobalPkgs = true;
