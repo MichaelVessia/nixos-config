@@ -9,13 +9,10 @@
   # Packages that should be installed to the user profile.
   home.packages = with pkgs;
     [
-      fastfetch
-
       # archives
       zip
       xz
       unzip
-      p7zip
 
       # utils
       bun
@@ -24,18 +21,10 @@
       ripgrep # recursively searches directories for a regex pattern
       ast-grep # structural search and replace
       jq # A lightweight and flexible command-line JSON processor
-      yq-go # yaml processor https://github.com/mikefarah/yq
       fd # find replacement
-      ncdu # disk usage
       curl
-      wget
-      (pkgs.callPackage ./linear-cli {}) # Linear CLI
       lefthook
       # Note: atuin, zoxide, fzf, eza, and bat are configured as programs in shell.nix for shell integration
-
-      # networking tools
-      dnsutils # `dig` + `nslookup`
-      cloudflared # Cloudflare tunnels; `cloudflared tunnel --url http://localhost:PORT` for a quick public URL
 
       # misc
       file
@@ -45,7 +34,6 @@
       gnutar
       gawk
       zstd
-      gnupg
 
       # nix related
       #
@@ -73,14 +61,5 @@
     ++ lib.optionals stdenv.hostPlatform.isLinux [
       pkgs-unstable.signal-desktop # Signal expires old builds; keep it on the rolling package set.
       wl-clipboard # clipboard provider for wayland (required for neovim clipboard integration)
-      iotop # io monitoring
-      iftop # network monitoring
-      strace # system call monitoring
-      ltrace # library call monitoring
-      sysstat
-      lm_sensors # for `sensors` command
-      ethtool
-      pciutils # lspci
-      usbutils # lsusb
     ];
 }

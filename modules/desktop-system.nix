@@ -65,13 +65,8 @@
   };
 
   environment.systemPackages = with pkgs; [
-    # Audio tools for debugging
-    pavucontrol
-    alsa-utils
-
     # Password manager (system-level so polkit links its action policy)
     bitwarden-desktop
-    bitwarden-cli
   ];
 
   # Enable Bluetooth
@@ -160,9 +155,6 @@
     clean.extraArgs = "--keep-since 7d --keep 3";
     flake = "/home/michaelvessia/nixos-config";
   };
-
-  # Steam gaming client
-  programs.steam.enable = true;
 
   # nix-ld - run dynamically linked binaries (e.g., workerd for Cloudflare dev)
   programs.nix-ld.enable = true;

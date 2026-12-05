@@ -379,11 +379,6 @@ in
             matches = [{app-id = "^xdg-desktop-portal.*$";}];
             open-floating = true;
           }
-          # Float pavucontrol
-          {
-            matches = [{app-id = "^pavucontrol$";}];
-            open-floating = true;
-          }
           # Float blueman
           {
             matches = [{app-id = "^blueman-manager$";}];

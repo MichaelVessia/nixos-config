@@ -37,8 +37,6 @@ in {
     brews = [
       "mas" # Mac App Store CLI
       "mole"
-      "mosh"
-      "xcodegen"
     ];
 
     # GUI Applications (casks)
@@ -47,16 +45,13 @@ in {
       "aws-vpn-client"
       "brave-browser"
       "claude" # Desktop app; llm-agents claude-desktop is currently Linux-only
-      "figma"
       "ghostty"
       "google-drive"
       "grok-bot"
       "anomalyco/tap/hex"
       "jordanbaird-ice"
       "karabiner-elements"
-      "linear"
       "orbstack"
-      "protonvpn"
       "raycast"
       "shottr"
       "t3-code@nightly"

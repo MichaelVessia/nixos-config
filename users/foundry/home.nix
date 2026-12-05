@@ -41,20 +41,16 @@
     ripgrep
     ast-grep
     jq
-    yq-go
     fd
     curl
-    wget
     zip
     unzip
     file
     tree
     tmux
     btop
-    ncdu
     difftastic
     lsof
-    cloudflared
     nix-output-monitor
     pkgs-unstable.devbox
     lefthook

@@ -13,8 +13,6 @@
   environment.systemPackages = with pkgs; [
     niri
     xwayland-satellite
-    swaylock
-    swayidle
     brightnessctl
     playerctl
     nautilus

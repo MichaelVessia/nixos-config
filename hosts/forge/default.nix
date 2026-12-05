@@ -52,6 +52,9 @@ in {
   ];
   systemd.services.tailscale-accept-routes.enable = false;
 
+  # Steam gaming client (scoped to forge gaming/streaming desktop)
+  programs.steam.enable = true;
+
   # Game streaming host for Moonlight clients (Fire TV). NVENC needs the CUDA
   # build, which nixpkgs disables by default. Take it from unstable for
   # security fixes that 26.05 does not have. Use Wayland screencopy capture
