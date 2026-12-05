@@ -249,6 +249,16 @@ in
       text = lib.mkForce (dmsNiriConfigText config.programs.niri.settings.layout.border.enable);
     };
 
+    xdg.desktopEntries.toggle-theme = {
+      name = "Toggle Dark/Light Theme";
+      comment = "Switch between dark and light system appearance";
+      exec = "${dmsPackage}/bin/dms ipc call theme toggle";
+      icon = "weather-clear-night-symbolic";
+      terminal = false;
+      categories = ["Settings"];
+      settings.Keywords = "dark;light;theme;appearance;mode;";
+    };
+
     # Packages needed for niri desktop environment
     home.packages = with pkgs; [
       adwaita-icon-theme
