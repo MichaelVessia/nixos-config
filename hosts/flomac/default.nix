@@ -141,7 +141,7 @@ in {
           mru-spaces = false; # Don't auto-rearrange Spaces
         };
         "com.apple.spaces" = {
-          spans-displays = true; # All monitors switch together (like Plasma)
+          spans-displays = true; # All monitors switch together
         };
         # Enable Cmd+1-8 for Mission Control desktop switching
         "com.apple.symbolichotkeys" = {

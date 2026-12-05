@@ -1,5 +1,5 @@
 # Karabiner-Elements configuration for macOS
-# Manages keyboard remapping to match Linux/Plasma keybinds
+# Manages keyboard remapping to match Linux keybinds
 {
   lib,
   pkgs,

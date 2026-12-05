@@ -286,7 +286,7 @@
   "matugenTemplateNeovim": false,
   "matugenTemplateWezterm": true,
   "matugenTemplateDgop": true,
-  "matugenTemplateKcolorscheme": true,
+  "matugenTemplateKcolorscheme": false,
   "matugenTemplateVscode": true,
   "matugenTemplateEmacs": true,
   "matugenTemplateZed": false,
