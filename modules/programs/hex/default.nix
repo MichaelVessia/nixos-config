@@ -39,6 +39,15 @@ in {
 
     (lib.mkIf pkgs.stdenv.hostPlatform.isLinux (let
       hexPackage = inputs.hex.packages.${pkgs.stdenv.hostPlatform.system}.hex;
+      # Hex advertises IconName="anomaly.hex-symbolic" on D-Bus StatusNotifierItem,
+      # but the package only ships anomaly.hex.png.
+      hexTrayIcons = pkgs.runCommand "hex-tray-icons" {} ''
+        for src in ${hexPackage}/share/icons/hicolor/*/apps/anomaly.hex.png; do
+          size="$(basename "$(dirname "$(dirname "$src")")")"
+          mkdir -p "$out/share/icons/hicolor/$size/apps"
+          ln -s "$src" "$out/share/icons/hicolor/$size/apps/anomaly.hex-symbolic.png"
+        done
+      '';
       hexHotkeyd = pkgs.writeShellApplication {
         name = "hex-hotkeyd";
         text = ''
@@ -46,6 +55,8 @@ in {
         '';
       };
     in {
+      home.packages = [hexTrayIcons];
+
       programs.hex = {
         enable = true;
         package = hexPackage;

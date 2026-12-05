@@ -243,6 +243,7 @@ in
 
     # Packages needed for niri desktop environment
     home.packages = with pkgs; [
+      adwaita-icon-theme
       cliphist
       grim
       slurp
