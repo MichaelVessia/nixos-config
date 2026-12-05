@@ -5,7 +5,9 @@ description: Find a personal homelab service, its URL, or its health. Route appl
 
 # Homelab
 
-`hearth` (`192.168.1.200`) is the bare-metal NixOS host. Alchemy provisions its Docker apps from `~/projects/homelab-apps`.
+`hearth` (`192.168.1.200`) is the bare-metal NixOS host. NixOS manages its Docker apps in `~/nixos-config/modules/homelab/containers/`. Check a container's systemd unit with `systemctl status docker-homelab-<app>` on `hearth`.
+
+`~/projects/homelab-apps` contains the external Alchemy stacks for Cloudflare, Tailscale, and UniFi. The `garage-frame` container still uses its separate Docker setup.
 
 | Task | Where to look |
 | --- | --- |

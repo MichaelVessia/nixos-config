@@ -7,33 +7,12 @@
   cfg = config.homelab;
   appsCfg = cfg.apps;
   appEnvFiles = {
-    homelab_executor_oidc_env = {
-      dir = "/opt/homelab/executor/env";
-      dirGroup = "root";
-      file = "oidc.env";
-      group = "root";
-      mode = "0400";
-    };
     homelab_freshrss_postgres_password = {
       dir = "/opt/homelab/freshrss/env";
       dirGroup = "root";
       file = "postgres-password";
       group = "root";
       mode = "0400";
-    };
-    homelab_garage_mcp_env = {
-      dir = "/opt/homelab/garage-mcp/env";
-      dirGroup = "65532";
-      file = "garage-mcp.env";
-      group = "65532";
-      mode = "0440";
-    };
-    homelab_ha_mcp_env = {
-      dir = "/opt/homelab/ha-mcp/env";
-      dirGroup = "999";
-      file = "ha-mcp.env";
-      group = "999";
-      mode = "0440";
     };
     homelab_homepage_secrets_env = {
       dir = "/opt/homelab/homepage/env";
@@ -49,34 +28,6 @@
       group = "root";
       mode = "0600";
     };
-    homelab_trilium_oidc_env = {
-      dir = "/opt/homelab/trilium/env";
-      dirGroup = "root";
-      file = "oidc.env";
-      group = "root";
-      mode = "0400";
-    };
-    homelab_pocketid_env = {
-      dir = "/opt/homelab/pocket-id/env";
-      dirGroup = "1000";
-      file = "pocket-id.env";
-      group = "1000";
-      mode = "0440";
-    };
-    homelab_tinyauth_env = {
-      dir = "/opt/homelab/tinyauth/env";
-      dirGroup = "1000";
-      file = "tinyauth.env";
-      group = "1000";
-      mode = "0440";
-    };
-    homelab_immich_env = {
-      dir = "/opt/homelab/immich/env";
-      dirGroup = "root";
-      file = "immich.env";
-      group = "root";
-      mode = "0400";
-    };
     homelab_immich_postgres_password = {
       dir = "/opt/homelab/immich/env";
       dirGroup = "root";
@@ -84,31 +35,10 @@
       group = "root";
       mode = "0400";
     };
-    homelab_maple_env = {
-      dir = "/opt/homelab/maple/env";
-      dirGroup = "10001";
-      file = "maple.env";
-      group = "10001";
-      mode = "0440";
-    };
-    homelab_tubearchivist_env = {
-      dir = "/opt/homelab/tubearchivist/env";
-      dirGroup = "root";
-      file = "tubearchivist.env";
-      group = "root";
-      mode = "0400";
-    };
     homelab_paperless_postgres_password = {
       dir = "/opt/homelab/paperless/env";
       dirGroup = "root";
       file = "postgres-password";
-      group = "root";
-      mode = "0400";
-    };
-    homelab_paperless_env = {
-      dir = "/opt/homelab/paperless/env";
-      dirGroup = "root";
-      file = "paperless.env";
       group = "root";
       mode = "0400";
     };
@@ -131,7 +61,7 @@
                   client_id: .PAPERLESS_OIDC_CLIENT_ID,
                   secret: .PAPERLESS_OIDC_CLIENT_SECRET,
                   settings: {
-                    server_url: "https://auth.home.vessia.net",
+                    server_url: "https://auth.${cfg.topology.network.publicDomain}",
                     token_auth_method: "client_secret_basic"
                   }
                 }]
@@ -141,6 +71,22 @@
         ' < ${lib.escapeShellArg source}
       '';
     };
+  };
+  containerEnvFiles = {
+    homelab_executor_oidc_env = "executor";
+    homelab_ha_mcp_env = "ha-mcp";
+    homelab_trilium_oidc_env = "trilium";
+    homelab_pocketid_env = "pocket-id";
+    homelab_tinyauth_env = "tinyauth";
+    homelab_immich_env = "immich-server";
+    homelab_maple_env = "maple";
+    homelab_tubearchivist_env = "tubearchivist";
+    homelab_paperless_env = "paperless";
+  };
+  appSecret = {
+    sopsFile = cfg.backups.sopsFile;
+    owner = "root";
+    mode = "0400";
   };
   installAppEnvFile = name: spec: let
     render = spec.render or (source: "${pkgs.coreutils}/bin/cat ${lib.escapeShellArg source}");
@@ -166,11 +112,6 @@ in {
       "d /opt/homelab/ca 0755 root root -"
       "d /opt/homelab/executor 0755 root root -"
       "d /opt/homelab/executor/data - - - -"
-      "d /opt/homelab/executor/env 0750 root root -"
-      "d /opt/homelab/garage-mcp 0755 root root -"
-      "d /opt/homelab/garage-mcp/env 0750 root 65532 -"
-      "d /opt/homelab/ha-mcp 0755 root root -"
-      "d /opt/homelab/ha-mcp/env 0750 root 999 -"
       "d /opt/homelab/uptimekuma 0755 root root -"
       "d /opt/homelab/uptimekuma/data 0755 root root -"
       "d /opt/homelab/homepage 0755 root root -"
@@ -181,10 +122,8 @@ in {
       "d /opt/homelab/trilium/data 0700 1000 1000 -"
       "d /opt/homelab/pocket-id 0755 root root -"
       "d /opt/homelab/pocket-id/data 0700 1000 1000 -"
-      "d /opt/homelab/pocket-id/env 0750 root 1000 -"
       "d /opt/homelab/tinyauth 0755 root root -"
       "d /opt/homelab/tinyauth/data 0700 1000 1000 -"
-      "d /opt/homelab/tinyauth/env 0750 root 1000 -"
       "d /opt/homelab/sabnzbd 0755 root root -"
       "d /opt/homelab/sabnzbd/config - - - -"
       "d /opt/homelab/prowlarr 0755 root root -"
@@ -208,7 +147,6 @@ in {
       "d /opt/homelab/tubearchivist/cache - - - -"
       "d /opt/homelab/tubearchivist/es - - - -"
       "d /opt/homelab/tubearchivist/redis - - - -"
-      "d /opt/homelab/tubearchivist/env 0750 root root -"
       "d /opt/homelab/jellyfin 0755 root root -"
       "d /opt/homelab/jellyfin/data - - - -"
       "d /opt/homelab/jellyfin/etc - - - -"
@@ -231,7 +169,6 @@ in {
       "d /opt/homelab/immich-kiosk/config - - - -"
       "d /opt/homelab/maple 0755 root root -"
       "d /opt/homelab/maple/data 0700 10001 10001 -"
-      "d /opt/homelab/maple/env 0750 root 10001 -"
       "d /opt/homelab/paperless 0755 root root -"
       "d /opt/homelab/paperless/data - - - -"
       "d /opt/homelab/paperless/media - - - -"
@@ -246,12 +183,13 @@ in {
     ];
 
     sops.secrets =
-      lib.mapAttrs (_name: _spec: {
-        sopsFile = cfg.backups.sopsFile;
-        owner = "root";
-        mode = "0400";
-      })
-      appEnvFiles;
+      lib.genAttrs (builtins.attrNames appEnvFiles) (_: appSecret)
+      // lib.mapAttrs (_: container:
+        appSecret
+        // {
+          restartUnits = ["docker-homelab-${container}.service"];
+        })
+      containerEnvFiles;
 
     # Install real files into /opt/homelab/*/env/ so Docker directory bind-mounts never see dangling symlinks.
     system.activationScripts.homelabAppEnvFiles = {

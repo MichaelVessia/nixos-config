@@ -1,0 +1,86 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "timezone": "America/New_York",
+  "schedule": [
+    "before 7am on Sunday"
+  ],
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 0,
+  "automerge": false,
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track Docker images in NixOS homelab container definitions",
+      "managerFilePatterns": [
+        "/^modules\\/homelab\\/containers\\/.+\\.nix$/"
+      ],
+      "matchStrings": [
+        "image = \"(?<depName>[a-z0-9./_-]+):(?<currentValue>[^\"@\\s]+)(?:@(?<currentDigest>sha256:[a-f0-9]+))?\""
+      ],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Group Immich server and machine-learning releases together",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/immich-app/immich-server",
+        "ghcr.io/immich-app/immich-machine-learning"
+      ],
+      "groupName": "Immich"
+    },
+    {
+      "description": "Do not auto-bump Postgres major versions or Immich VectorChord image",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "postgres",
+        "ghcr.io/immich-app/postgres"
+      ],
+      "matchUpdateTypes": [
+        "major"
+      ],
+      "enabled": false
+    },
+    {
+      "description": "Group media automation stack images",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "/^lscr\\.io/linuxserver//",
+        "ghcr.io/seerr-team/seerr",
+        "gelbphoenix/autocaliweb"
+      ],
+      "groupName": "Media stack"
+    },
+    {
+      "description": "Keep the Seerr OIDC preview on its tested digest",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/seerr-team/seerr"
+      ],
+      "matchCurrentValue": "preview-new-oidc",
+      "enabled": false
+    },
+    {
+      "description": "Pin the garage-frame digest when its NixOS container is added",
+      "matchDatasources": [
+        "docker"
+      ],
+      "matchPackageNames": [
+        "ghcr.io/michaelvessia/garage-frame"
+      ],
+      "pinDigests": true
+    }
+  ]
+}

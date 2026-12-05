@@ -11,6 +11,7 @@ in {
     ./backups.nix
     ./frame.nix
     ./apps.nix
+    ./containers
     ./github-runner.nix
     ./caddy.nix
     ./homeassistant.nix

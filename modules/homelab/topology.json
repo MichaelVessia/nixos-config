@@ -84,142 +84,142 @@
       "port": 4400,
       "bind": "loopback",
       "domains": ["executor.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M2"
     },
     "haMcp": {
       "port": 8086,
       "bind": "loopback",
       "domains": ["ha-mcp.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M2"
     },
     "homepage": {
       "port": 3010,
       "bind": "loopback",
       "domains": ["homepage.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M2"
     },
     "uptimekuma": {
       "port": 3001,
       "bind": "lan",
       "domains": ["uptimekuma.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M2"
     },
     "trilium": {
       "port": 37841,
       "bind": "loopback",
       "domains": ["notes.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M2"
     },
     "pocketId": {
       "port": 1411,
       "bind": "loopback",
       "domains": ["auth.lan"],
-      "owner": "alchemy-docker"
+      "owner": "nixos-oci"
     },
     "tinyauth": {
       "port": 3020,
       "bind": "loopback",
       "domains": ["login.lan"],
-      "owner": "alchemy-docker"
+      "owner": "nixos-oci"
     },
     "chaptarr": {
       "port": 8789,
       "bind": "loopback",
       "domains": ["chaptarr.lan"],
-      "owner": "alchemy-docker"
+      "owner": "nixos-oci"
     },
     "autocaliweb": {
       "port": 8083,
       "bind": "loopback",
       "domains": ["autocaliweb.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M3"
     },
     "sabnzbd": {
       "port": 7777,
       "bind": "loopback",
       "domains": ["sabnzbd.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M3"
     },
     "prowlarr": {
       "port": 9696,
       "bind": "loopback",
       "domains": ["prowlarr.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M3"
     },
     "sonarr": {
       "port": 8989,
       "bind": "loopback",
       "domains": ["sonarr.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M3"
     },
     "radarr": {
       "port": 7878,
       "bind": "loopback",
       "domains": ["radarr.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M3"
     },
     "seerr": {
       "port": 5055,
       "bind": "loopback",
       "domains": ["jellyseerr.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M3"
     },
     "freshrss": {
       "port": 8084,
       "bind": "loopback",
       "domains": ["freshrss.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M4"
     },
     "tubearchivist": {
       "port": 8085,
       "bind": "loopback",
       "domains": ["tubearchivist.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M4"
     },
     "musicAssistant": {
       "port": 8095,
       "bind": "loopback",
       "domains": ["music.lan"],
-      "owner": "alchemy-docker"
+      "owner": "nixos-oci"
     },
     "teddycloud": {
       "port": 8088,
       "bind": "loopback",
       "domains": ["teddycloud.lan"],
-      "owner": "alchemy-docker"
+      "owner": "nixos-oci"
     },
     "jellyfin": {
       "port": 8096,
       "bind": "lan",
       "domains": ["jellyfin.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M4"
     },
     "immich": {
       "port": 2283,
       "bind": "loopback",
       "domains": ["immich.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M5"
     },
     "kiosk": {
       "port": 3011,
       "bind": "lan",
       "domains": ["kiosk.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M5"
     },
     "homeassistant": {
@@ -233,13 +233,13 @@
       "port": 4318,
       "bind": "loopback",
       "domains": ["maple.lan"],
-      "owner": "alchemy-docker"
+      "owner": "nixos-oci"
     },
     "paperless": {
       "port": 8000,
       "bind": "loopback",
       "domains": ["paperless.lan"],
-      "owner": "alchemy-docker",
+      "owner": "nixos-oci",
       "milestone": "M8"
     }
   }
