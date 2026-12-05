@@ -48,12 +48,6 @@ in {
           ln -s "$src" "$out/share/icons/hicolor/$size/apps/anomaly.hex-symbolic.png"
         done
       '';
-      hexHotkeyd = pkgs.writeShellApplication {
-        name = "hex-hotkeyd";
-        text = ''
-          exec ${pkgs.python3.withPackages (ps: [ps.evdev])}/bin/python3 ${./hex_hotkeyd.py} "$@"
-        '';
-      };
     in {
       home.packages = [hexTrayIcons];
 
@@ -65,24 +59,6 @@ in {
           "dictation_processing.default_mode" = defaultMode;
           "dictation_processing.modes" = modes;
           "labs.unload_idle" = true;
-        };
-      };
-
-      systemd.user.services.hex-hotkeyd = {
-        Unit = {
-          Description = "Hex evdev hold and double-tap hotkey daemon";
-          After = ["graphical-session.target" "hex.service"];
-          PartOf = ["graphical-session.target"];
-        };
-        Service = {
-          Type = "simple";
-          Environment = ["HEX_APPLICATION_SUPPORT_DIR=${config.xdg.dataHome}/hex"];
-          ExecStart = "${hexHotkeyd}/bin/hex-hotkeyd --hex-bin ${hexPackage}/bin/hex";
-          Restart = "on-failure";
-          RestartSec = 3;
-        };
-        Install = {
-          WantedBy = ["graphical-session.target"];
         };
       };
     }))

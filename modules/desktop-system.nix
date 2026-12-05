@@ -12,12 +12,6 @@
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
 
-  # Allow logged-in desktop users to create uinput virtual input devices (e.g. hex-hotkeyd).
-  boot.kernelModules = ["uinput"];
-  services.udev.extraRules = ''
-    KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"
-  '';
-
   networking.networkmanager.enable = true;
 
   time.timeZone = "America/New_York";
@@ -56,7 +50,7 @@
   users.users.michaelvessia = {
     isNormalUser = true;
     description = "Michael Vessia";
-    extraGroups = ["networkmanager" "wheel" "docker" "input"];
+    extraGroups = ["networkmanager" "wheel" "docker"];
     shell = pkgs.zsh;
   };
 
