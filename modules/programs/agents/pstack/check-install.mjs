@@ -38,5 +38,7 @@ try {
   assert.equal(readFileSync(skill, 'utf8'), readFileSync(join(source, 'plugins/pstack/skills/poteto-mode/SKILL.md'), 'utf8'));
   console.log('Claude Code, Codex, and Antigravity install checks pass. Repeat install makes no changes. Antigravity repair replaces the old copy.');
 } finally {
+  // Installed plugin copies keep read-only Nix store modes, which block removal.
+  execFileSync('chmod', ['-R', 'u+w', home]);
   rmSync(home, {recursive: true, force: true});
 }
