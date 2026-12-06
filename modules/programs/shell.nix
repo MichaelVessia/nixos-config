@@ -155,6 +155,14 @@ in {
   systemd.user.tmpfiles.rules = lib.mkIf pkgs.stdenv.hostPlatform.isLinux [
     "d %h/.cache/tmp 0700 - - 3d"
   ];
+  # Cleanup is best effort. A file it cannot remove (read-only or root-owned)
+  # exits CANTCREAT, and a failed user unit makes NixOS activation roll back.
+  xdg.configFile."systemd/user/systemd-tmpfiles-clean.service.d/best-effort.conf" = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+    text = ''
+      [Service]
+      SuccessExitStatus=DATAERR CANTCREAT
+    '';
+  };
   launchd.agents.clean-tmpdir = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
     enable = true;
     config = {
