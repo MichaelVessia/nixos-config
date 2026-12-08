@@ -112,11 +112,6 @@ in {
     experimental-features = ["nix-command" "flakes"];
     trusted-users = ["root" "pi"];
   };
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 14d";
-  };
 
   sops = {
     age = {

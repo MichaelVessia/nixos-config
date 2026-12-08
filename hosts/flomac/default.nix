@@ -219,6 +219,17 @@ in {
   # Nix configuration
   # Using Determinate Nix, so disable nix-darwin's Nix management
   nix.enable = false;
+  # nix.gc needs nix.enable, so collect garbage with launchd instead.
+  launchd.daemons.nix-gc = {
+    command = "/nix/var/nix/profiles/default/bin/nix-collect-garbage --delete-older-than 14d";
+    serviceConfig.StartCalendarInterval = [
+      {
+        Weekday = 0;
+        Hour = 3;
+        Minute = 15;
+      }
+    ];
+  };
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
