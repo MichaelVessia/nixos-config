@@ -31,6 +31,7 @@
     # the clones instead of the root volume.
     BUN_INSTALL_CACHE_DIR = "/workspace/michaelvessia/cache/bun";
     npm_config_cache = "/workspace/michaelvessia/cache/npm";
+    pnpm_config_store_dir = "/workspace/michaelvessia/cache/pnpm-store";
     # agent-browser does not search PATH for Chrome, and its downloaded
     # Chrome does not run on NixOS.
     AGENT_BROWSER_EXECUTABLE_PATH = lib.getExe pkgs.chromium;

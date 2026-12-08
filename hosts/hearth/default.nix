@@ -183,11 +183,6 @@ in {
   environment.enableAllTerminfo = true;
   environment.systemPackages = with pkgs; [btrfs-progs curl git jq nano rsync vim];
 
-  nix.gc = {
-    automatic = true;
-    dates = "weekly";
-    options = "--delete-older-than 30d";
-  };
   nix.optimise.automatic = true;
 
   virtualisation.docker.autoPrune = {

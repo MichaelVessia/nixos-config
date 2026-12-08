@@ -131,6 +131,7 @@
 
           modules = [
             ./hosts/framework13/default.nix
+            ./modules/nix-gc.nix
 
             nixos-hardware.nixosModules.framework-12th-gen-intel
 
@@ -166,6 +167,7 @@
           system = "x86_64-linux";
           modules = [
             ./hosts/forge
+            ./modules/nix-gc.nix
             home-manager.nixosModules.home-manager
             {
               home-manager.useGlobalPkgs = true;
@@ -189,6 +191,7 @@
           nixos-hardware.nixosModules.raspberry-pi-3
           sops-nix.nixosModules.sops
           ./hosts/sentinel
+          ./modules/nix-gc.nix
         ];
       };
 
@@ -205,6 +208,7 @@
             disko.nixosModules.disko
             sops-nix.nixosModules.sops
             ./hosts/hearth
+            ./modules/nix-gc.nix
           ];
         };
 
@@ -219,6 +223,7 @@
           system = "x86_64-linux";
           modules = [
             ./hosts/foundry
+            ./modules/nix-gc.nix
             ./modules/grok-requirements.nix
             home-manager.nixosModules.home-manager
             {
@@ -245,6 +250,7 @@
           system = "x86_64-linux";
           modules = [
             ./hosts/dev-machine
+            ./modules/nix-gc.nix
             ./modules/grok-requirements.nix
             home-manager.nixosModules.home-manager
             {
