@@ -36,6 +36,11 @@
 - When the personal Executor (`executor`) is connected, use its `t3_*`
   integrations for remote T3 control. Discover them with Executor's tool search. T3's native `t3-code` connection
   controls the current environment. Keep remote T3 authorization in Executor.
+- AWS SSO: when a profile's SSO token has expired, run
+  `aws sso login --profile <profile> --use-device-code --no-browser` yourself.
+  Show the user the verification URL and code, wait for them to approve, then
+  continue the task. Do not stop and ask the user to run the login in their own
+  terminal.
 
 # Tool discovery
 
