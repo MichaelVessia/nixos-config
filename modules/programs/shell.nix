@@ -149,8 +149,11 @@ in {
     package = direnvPackage;
     nix-direnv.enable = true;
     # Each T3 worktree is a new path, so allow its .envrc without `direnv allow`.
+    # direnv matches resolved paths, and dev-machine links ~/.t3/worktrees to
+    # /workspace/<user>/t3-worktrees.
     config.whitelist.prefix = [
       "${config.home.homeDirectory}/.t3/worktrees"
+      "/workspace/${config.home.username}/t3-worktrees"
       "/workspace/${config.home.username}/projects"
     ];
   };
