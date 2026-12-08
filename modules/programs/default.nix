@@ -12,7 +12,6 @@
     ./dms
     ./ghostty.nix
     ./git.nix
-    ./media.nix
     ./shell.nix
     ./ssh.nix
     ./t3.nix
