@@ -27,12 +27,6 @@
     description = "Executor CLI for personal MCP clients that use stdio.";
   };
 
-  options.agentHarnesses.executorFlosports.url = lib.mkOption {
-    type = lib.types.str;
-    default = "https://executor.flosports.tv/mcp";
-    description = "FloSports Executor MCP endpoint shared by configured agent harnesses.";
-  };
-
   options.agentHarnesses.figma.url = lib.mkOption {
     type = lib.types.str;
     default = "https://mcp.figma.com/mcp";

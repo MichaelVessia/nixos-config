@@ -98,10 +98,6 @@
         type = "http";
         url = config.agentHarnesses.figma.url;
       };
-      executor-flosports = {
-        type = "http";
-        url = config.agentHarnesses.executorFlosports.url;
-      };
     }
     // lib.optionalAttrs config.agentHarnesses.executor.enable {
       executor = {

@@ -277,8 +277,7 @@ reads `~/.grok/AGENTS.md` and `~/.agents/skills`, and configures the personal
 `executor` MCP natively in `~/.grok/config.toml`. Cursor compatibility is off
 everywhere. On personal hosts (`cliproxyHub.enable = false`), Codex also
 authenticates directly (`codex login`) and configures only the personal
-`executor` MCP, skipping the CLIProxyAPI hub and work MCP servers
-(`executor-flosports`, `figma`).
+`executor` MCP, skipping the CLIProxyAPI hub and the work `figma` MCP.
 
 Claude and Codex use the Nix-pinned t3-pstack plugin. Activation installs it
 into their default and configured T3 homes. Personal skills remain separate.
@@ -296,10 +295,10 @@ executor login --host https://executor.home.vessia.net
 Run `executor whoami --host https://executor.home.vessia.net` to check the
 sign-in. Then start new agent sessions.
 
-Work hosts use `executor-flosports` at `https://executor.flosports.tv/mcp`.
-In Codex, run `codex mcp login executor-flosports`. In Claude Code or Grok,
-open the MCP panel and authenticate the connection. Use the same steps with
-`figma` for the Figma connection.
+T3 Code manages the work `executor-flosports` connection (Settings, Tools).
+Work hosts configure `figma` at `https://mcp.figma.com/mcp`. In Codex, run
+`codex mcp login figma`. In Claude Code or Grok, open the MCP panel and
+authenticate the connection.
 
 ## Remote T3 threads
 

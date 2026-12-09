@@ -1,8 +1,8 @@
 # When the CLIProxyAPI hub is enabled, Codex routes requests through the hub
-# and configures work MCP servers (Figma, FloSports Executor).
+# and configures the work Figma MCP server.
 #
 # On personal hosts (cliproxyHub.enable = false), Codex authenticates directly
-# to OpenAI (`codex login`), skips the hub provider and work MCP servers,
+# to OpenAI (`codex login`), skips the hub provider and the work MCP server,
 # and keeps only personal MCP entries (Executor).
 {
   config,
@@ -45,7 +45,6 @@
       mcp_servers =
         lib.optionalAttrs hub.enable {
           figma.url = config.agentHarnesses.figma.url;
-          executor-flosports.url = config.agentHarnesses.executorFlosports.url;
         }
         // lib.optionalAttrs config.agentHarnesses.executor.enable {
           executor = {
