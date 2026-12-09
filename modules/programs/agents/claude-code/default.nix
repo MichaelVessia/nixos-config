@@ -92,21 +92,6 @@
 
   sharedInstructions = builtins.readFile ../shared/instructions.md;
 
-  mcpServersFile = (pkgs.formats.json {}).generate "claude-mcp-servers.json" (
-    {
-      figma = {
-        type = "http";
-        url = config.agentHarnesses.figma.url;
-      };
-    }
-    // lib.optionalAttrs config.agentHarnesses.executor.enable {
-      executor = {
-        type = "http";
-        url = config.agentHarnesses.executor.url;
-      };
-    }
-  );
-
   # Settings as Nix attrset
   settings = {
     "$schema" = "https://json.schemastore.org/claude-code-settings.json";
@@ -300,32 +285,6 @@ in {
     home.activation.claudeConfig = lib.hm.dag.entryAfter ["writeBoundary"] ''
       rm -f "$HOME/.claude/settings.json"
       install -Dm644 ${claudeSettingsFile} "$HOME/.claude/settings.json"
-    '';
-
-    # Claude stores user- and project-scoped MCP configuration alongside
-    # mutable runtime state in ~/.claude.json. Centralize MCP servers at user
-    # scope and clear project servers while preserving all other state.
-    home.activation.claudeMcpConfig = lib.hm.dag.entryAfter ["claudeConfig"] ''
-      config_file="$HOME/.claude.json"
-      temporary_file="$(${pkgs.coreutils}/bin/mktemp)"
-
-      if [ -f "$config_file" ]; then
-        ${pkgs.jq}/bin/jq --slurpfile mcpServers ${mcpServersFile} '
-          .mcpServers = $mcpServers[0]
-          | if (.projects | type) == "object"
-            then .projects |= with_entries(
-              .value |= if type == "object" then .mcpServers = {} else . end
-            )
-            else .
-            end
-        ' "$config_file" > "$temporary_file"
-      else
-        ${pkgs.jq}/bin/jq --slurpfile mcpServers ${mcpServersFile} \
-          -n '{mcpServers: $mcpServers[0]}' > "$temporary_file"
-      fi
-
-      $DRY_RUN_CMD install -Dm600 "$temporary_file" "$config_file"
-      rm -f "$temporary_file"
     '';
 
     # Claude CLI + helper binaries in PATH for hooks and manual use

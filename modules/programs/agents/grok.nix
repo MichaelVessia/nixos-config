@@ -54,13 +54,6 @@
         prompt_suggestion = helperModel;
         web_search = helperModel;
       };
-    }
-    // lib.optionalAttrs (!hub.enable && config.agentHarnesses.executor.enable) {
-      mcp_servers.executor = {
-        command = lib.getExe config.agentHarnesses.executor.package;
-        args = ["mcp" "--host" config.agentHarnesses.executor.origin];
-        enabled = true;
-      };
     };
 in {
   home.packages = [inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.grok];

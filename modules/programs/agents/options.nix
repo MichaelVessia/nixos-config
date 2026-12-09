@@ -4,34 +4,7 @@
   pkgs,
   ...
 }: {
-  # Only personal hosts reach the homelab Executor.
   options.agentHarnesses.claude.enable = lib.mkEnableOption "the Claude Code harness";
-
-  options.agentHarnesses.executor.enable = lib.mkEnableOption "the personal Executor MCP server";
-
-  options.agentHarnesses.executor.origin = lib.mkOption {
-    type = lib.types.str;
-    default = "https://executor.home.vessia.net";
-    description = "Origin of the personal Executor server.";
-  };
-
-  options.agentHarnesses.executor.url = lib.mkOption {
-    type = lib.types.str;
-    default = "${config.agentHarnesses.executor.origin}/mcp";
-    description = "Personal Executor MCP endpoint for HTTP clients.";
-  };
-
-  options.agentHarnesses.executor.package = lib.mkOption {
-    type = lib.types.package;
-    default = pkgs.callPackage ./executor-package.nix {};
-    description = "Executor CLI for personal MCP clients that use stdio.";
-  };
-
-  options.agentHarnesses.figma.url = lib.mkOption {
-    type = lib.types.str;
-    default = "https://mcp.figma.com/mcp";
-    description = "Figma MCP endpoint shared by configured agent harnesses.";
-  };
 
   options.agentHarnesses.cliproxyHub.enable = lib.mkOption {
     type = lib.types.bool;

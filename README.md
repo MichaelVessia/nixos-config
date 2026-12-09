@@ -260,24 +260,19 @@ install it, then start a new agent session to load its catalog entry.
 
 ## Agent MCP servers
 
-Codex, Claude Code, and Grok use Executor and the
-[Figma remote MCP server](https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/).
-Slack tools use Executor. Figma connects directly because it does not work
-through Executor. Claude Code disables imported claude.ai
-connectors; activation also clears its saved project-scoped MCP servers so
-projects use the user-scoped entries. This does not delete connectors
-from the claude.ai account.
+T3 Code manages all agent MCP servers (Settings, Tools): the personal
+`executor`, the work `executor-flosports`, and `figma`. This config does not
+configure MCP servers. Claude Code disables imported claude.ai connectors. This
+does not delete connectors from the claude.ai account.
 
 On work hosts (`cliproxyHub.enable = true`), Grok routes through the
 CLIProxyAPI hub and reads Claude Code's setup through its compatibility layer
 (skills, `CLAUDE.md`, MCP servers from `~/.claude.json`, and hooks). On
 personal hosts (`framework13` and `forge`, `cliproxyHub.enable = false`), Grok
 authenticates directly with xAI (`grok login`), disables Claude compatibility,
-reads `~/.grok/AGENTS.md` and `~/.agents/skills`, and configures the personal
-`executor` MCP natively in `~/.grok/config.toml`. Cursor compatibility is off
-everywhere. On personal hosts (`cliproxyHub.enable = false`), Codex also
-authenticates directly (`codex login`) and configures only the personal
-`executor` MCP, skipping the CLIProxyAPI hub and the work `figma` MCP.
+and reads `~/.grok/AGENTS.md` and `~/.agents/skills`. Cursor compatibility is
+off everywhere. On personal hosts (`cliproxyHub.enable = false`), Codex also
+authenticates directly (`codex login`) and skips the CLIProxyAPI hub.
 
 Claude and Codex use the Nix-pinned t3-pstack plugin. Activation installs it
 into their default and configured T3 homes. Personal skills remain separate.
@@ -285,20 +280,14 @@ See [t3-pstack setup](modules/programs/agents/pstack/README.md) for model rules,
 checks, and updates. The upstream plugin supports Claude and Codex in T3;
 Grok retains shared instructions and personal skills.
 
-On framework13 and forge, sign in to the personal Executor once per host.
-Codex, Antigravity, and Grok share the CLI credential.
+Personal hosts install the `executor` CLI. Sign in once per host:
 
 ```bash
 executor login --host https://executor.home.vessia.net
 ```
 
 Run `executor whoami --host https://executor.home.vessia.net` to check the
-sign-in. Then start new agent sessions.
-
-T3 Code manages the work `executor-flosports` connection (Settings, Tools).
-Work hosts configure `figma` at `https://mcp.figma.com/mcp`. In Codex, run
-`codex mcp login figma`. In Claude Code or Grok, open the MCP panel and
-authenticate the connection.
+sign-in.
 
 ## Remote T3 threads
 

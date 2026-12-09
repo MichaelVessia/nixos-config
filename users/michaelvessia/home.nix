@@ -12,13 +12,12 @@
     ../../modules/programs/agents/shared.nix
     ../../modules/programs/agents/codex.nix
     ../../modules/programs/agents/grok.nix
-    ../../modules/programs/agents/antigravity.nix
     ../../modules/programs/niri.nix
     ../../modules/programs/hex
   ];
 
   home.packages = [
-    config.agentHarnesses.executor.package
+    (pkgs.callPackage ../../modules/programs/agents/executor-package.nix {})
     inputs.grok-bot.packages.${pkgs.stdenv.hostPlatform.system}.default
     (pkgs.callPackage ../../modules/programs/t3code-nightly/package.nix {
       providerPackages = [
@@ -29,7 +28,6 @@
     })
   ];
 
-  agentHarnesses.executor.enable = true;
   agentHarnesses.cliproxyHub.enable = false;
   agentHarnesses.pstack.modelsFile = ../../modules/programs/agents/shared/pstack-models-personal.md;
 

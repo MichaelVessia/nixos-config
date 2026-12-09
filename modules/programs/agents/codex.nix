@@ -1,9 +1,8 @@
-# When the CLIProxyAPI hub is enabled, Codex routes requests through the hub
-# and configures the work Figma MCP server.
+# When the CLIProxyAPI hub is enabled, Codex routes requests through the hub.
 #
 # On personal hosts (cliproxyHub.enable = false), Codex authenticates directly
-# to OpenAI (`codex login`), skips the hub provider and the work MCP server,
-# and keeps only personal MCP entries (Executor).
+# to OpenAI (`codex login`) and skips the hub provider. T3 Code manages MCP
+# servers.
 {
   config,
   lib,
@@ -42,17 +41,6 @@
       tui = {
         status_line = ["model-with-reasoning" "current-dir" "git-branch" "context-used"];
       };
-      mcp_servers =
-        lib.optionalAttrs hub.enable {
-          figma.url = config.agentHarnesses.figma.url;
-        }
-        // lib.optionalAttrs config.agentHarnesses.executor.enable {
-          executor = {
-            command = lib.getExe config.agentHarnesses.executor.package;
-            args = ["mcp" "--host" config.agentHarnesses.executor.origin];
-            disabled_tools = ["resume"];
-          };
-        };
     }
     // lib.optionalAttrs hub.enable {
       model_provider = "cliproxy";
