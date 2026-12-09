@@ -89,8 +89,12 @@
   one monitoring owner and confirm ownership when transferring work. Do not run
   a polling script or watcher subagent when native watches are available.
   Delegated children return PR URLs and pending checks to the parent.
-- Opening a PR alone does not authorize indefinite monitoring. An agreed request
-  to finish a migration or make its PRs merge-ready does not need a babysit keyword.
+- After you open or push to a PR, watch it with a native T3 PR watch until CI is
+  green. When a check fails, read its logs, fix the cause, push, and continue
+  the watch. Stop at green CI or a specific blocker, then unwatch. Do not wait
+  for the user to report red CI. Reviews and merges still need a request.
+- An agreed request to finish a migration or make its PRs merge-ready does not
+  need a babysit keyword.
 
 # Notes
 
