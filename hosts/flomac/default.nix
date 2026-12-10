@@ -51,6 +51,7 @@ in {
       "anomalyco/tap/hex"
       "jordanbaird-ice"
       "karabiner-elements"
+      "linear-linear"
       "orbstack"
       "raycast"
       "shottr"
