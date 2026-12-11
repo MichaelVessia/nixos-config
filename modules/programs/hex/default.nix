@@ -6,7 +6,6 @@
   ...
 }: let
   defaultMode = lib.importJSON ./default-mode.json;
-  modes = lib.importJSON ./modes.json;
   macHex = "/Applications/Hex.app/Contents/MacOS/hex";
 in {
   imports = [inputs.hex.homeManagerModules.hex];
@@ -18,9 +17,6 @@ in {
         run ${pkgs.coreutils}/bin/install -D -m 0644 \
           ${./hex.config.ts} \
           ${lib.escapeShellArg "${config.xdg.configHome}/hex/hex.config.ts"}
-        run ${pkgs.coreutils}/bin/install -D -m 0644 \
-          ${./transformations.ts} \
-          ${lib.escapeShellArg "${config.xdg.configHome}/hex/transformations.ts"}
       '';
     }
 
@@ -32,8 +28,7 @@ in {
           run ${macHex} settings set labs.filler_words true
           run ${macHex} settings set dictation_processing.default_mode \
             ${lib.escapeShellArg (builtins.toJSON defaultMode)}
-          run ${macHex} settings set dictation_processing.modes \
-            ${lib.escapeShellArg (builtins.toJSON modes)}
+          run ${macHex} settings set dictation_processing.modes '[]'
         fi
       '';
     })
@@ -58,7 +53,7 @@ in {
         autostart = true;
         settings = {
           "dictation_processing.default_mode" = defaultMode;
-          "dictation_processing.modes" = modes;
+          "dictation_processing.modes" = [];
           "labs.filler_words" = true;
           "labs.unload_idle" = true;
         };

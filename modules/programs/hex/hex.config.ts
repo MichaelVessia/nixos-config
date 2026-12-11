@@ -1,14 +1,6 @@
 import { defineHexConfig, openApplication } from "@hex/commands"
-import { slackStyle } from "./transformations.ts"
 
 export default defineHexConfig({
-  transformations: {
-    "slack-style": {
-      name: "Slack style",
-      description: "Lowercase prose and omit its final period; keep questions, code, and URLs",
-      transform: slackStyle,
-    },
-  },
   commands: {
     "open-t3-code": {
       phrases: ["open t3 code", "open t three code"],
