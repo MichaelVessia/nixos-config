@@ -6,18 +6,6 @@ function transformProse(text: string, transform: (part: string, last: boolean) =
     .join("")
 }
 
-export function cleanSpeech(text: string): string {
-  return transformProse(text, (part) => part
-    .replace(/(^|,[ \t]*)you[ \t]+know(?:,[ \t]*|(?=[.!?]?[ \t]*$))/gim,
-      (_filler, prefix: string) => prefix ? " " : "")
-    .replace(/(?:,[ \t]*)?(?<![\p{L}\p{N}_/'-])(?:um+|uh+|erm+)(?![\p{L}\p{N}_/'-])(?:[ \t]*[,;:.!?])?[ \t]*/giu,
-      (filler) => filler.startsWith(",") ? " " : "")
-    .replace(/\b(i|i'm|i’m|i'll|i’ll|and|but)(?:[ \t]*,?[ \t]+\1\b)+/gi, "$1")
-    .replace(/[ \t]+([,.;:!?])/g, "$1")
-    .replace(/[ \t]{2,}/g, " "))
-    .trim()
-}
-
 export function slackStyle(text: string): string {
   return transformProse(text.trimEnd(), (part, last) => {
     const lower = part.toLowerCase()

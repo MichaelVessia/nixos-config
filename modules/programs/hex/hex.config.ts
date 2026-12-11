@@ -1,13 +1,8 @@
 import { defineHexConfig, openApplication } from "@hex/commands"
-import { cleanSpeech, slackStyle } from "./transformations.ts"
+import { slackStyle } from "./transformations.ts"
 
 export default defineHexConfig({
   transformations: {
-    "clean-speech": {
-      name: "Clean speech",
-      description: "Remove um, uh, erm, punctuated you know fillers, and selected repeated words",
-      transform: cleanSpeech,
-    },
     "slack-style": {
       name: "Slack style",
       description: "Lowercase prose and omit its final period; keep questions, code, and URLs",

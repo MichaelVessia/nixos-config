@@ -29,6 +29,7 @@ in {
       # Use Hex's live API; never overwrite settings.json while Hex runs.
       home.activation.hexMacSettings = lib.hm.dag.entryAfter ["hexConfig"] ''
         if [ -x ${macHex} ] && ${macHex} status --json >/dev/null 2>&1; then
+          run ${macHex} settings set labs.filler_words true
           run ${macHex} settings set dictation_processing.default_mode \
             ${lib.escapeShellArg (builtins.toJSON defaultMode)}
           run ${macHex} settings set dictation_processing.modes \
@@ -58,6 +59,7 @@ in {
         settings = {
           "dictation_processing.default_mode" = defaultMode;
           "dictation_processing.modes" = modes;
+          "labs.filler_words" = true;
           "labs.unload_idle" = true;
         };
       };
