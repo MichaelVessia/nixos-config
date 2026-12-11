@@ -8,10 +8,11 @@
     if pkgs.stdenv.hostPlatform.isDarwin
     then
       pkgs.direnv.overrideAttrs (_: {
-        # nixpkgs' Fish check is currently killed on Darwin for direnv 2.37.1.
+        # nixpkgs' shell checks are killed in the Darwin sandbox (Fish since
+        # 2.37.1, Bash "aliases" since 2.38.2). Run only the Go tests.
         checkPhase = ''
           runHook preCheck
-          make test-go test-bash test-zsh
+          make test-go
           runHook postCheck
         '';
       })
