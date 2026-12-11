@@ -19,6 +19,10 @@
     # Trilium ETAPI token for agents. It has full access to the personal notes, so
     # sops-nix-env does not export it; read the file when calling Trilium.
     secrets.trilium_etapi_token = {};
+    # TypeSafe Jev key for the anti-slop Jev lint rules. sops-nix-env does not
+    # export it, so GUI editors do not send a paid request on each edit. The
+    # interactive shell exports it for git hooks.
+    secrets.typesafe_api_key.sopsFile = inputs.nixos-secrets + "/secrets/typesafe.yaml";
   };
 
   home.activation.sopsNixLogDirectory = lib.hm.dag.entryBefore ["sops-nix"] ''

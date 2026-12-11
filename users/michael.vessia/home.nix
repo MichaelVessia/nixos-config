@@ -48,8 +48,8 @@
           # Wait for actual secret file, not just directory (which may exist empty)
           /bin/wait4path "$HOME/.config/sops-nix/secrets/flocasts_npm_token"
           for secret in "$HOME/.config/sops-nix/secrets"/*; do
-            # Tools read this token from its file; keep it out of every app's environment.
-            [ "$(basename "$secret")" = trilium_etapi_token ] && continue
+            # Tools read these from their files or the shell; keep them out of every app's environment.
+            case "$(basename "$secret")" in trilium_etapi_token | typesafe_api_key) continue ;; esac
             name=$(basename "$secret" | tr '[:lower:]' '[:upper:]')
             value=$(cat "$secret")
             /bin/launchctl setenv "$name" "$value"
