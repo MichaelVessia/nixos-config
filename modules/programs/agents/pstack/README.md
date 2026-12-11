@@ -41,8 +41,13 @@ sheet and activate the configuration.
 - `stable-source.patch` keeps the stable source link in additional Codex homes.
   The Codex CLI otherwise saves the resolved store path, which prevents the
   next Nix pin from reaching those homes.
-- `antigravity-store.patch` gives the owner write permission on copied plugin
-  directories so the next update can remove the old copy.
+- `antigravity-store.patch` gives the owner write permission on the plugin
+  copies made for Antigravity and OpenCode. The installer can then write
+  Antigravity's `hooks.json` into the copy, and the next update can remove
+  the old copy.
+
+The install check accepts one warning: the installer skips OpenCode's config
+folder when the `opencode` command is missing.
 
 ## Update and check
 

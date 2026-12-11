@@ -697,17 +697,17 @@
     "t3-pstack": {
       "flake": false,
       "locked": {
-        "lastModified": 1795188723,
-        "narHash": "sha256-TM2IsKKqmxsjMQqoD1OTCMDViT84qK3hgTMwWCbK3O8=",
+        "lastModified": 1796634093,
+        "narHash": "sha256-Y9jpNz6QQmHYJbxMtxrNegU5rNaCNJ/nbSI39Tq1Zas=",
         "owner": "chhoumann",
         "repo": "t3-pstack",
-        "rev": "d444bf1dcdff271278b0c3bd35033f7065e047ba",
+        "rev": "049a19ea382e5709036553407e18d9c74a41da06",
         "type": "github"
       },
       "original": {
         "owner": "chhoumann",
         "repo": "t3-pstack",
-        "rev": "d444bf1dcdff271278b0c3bd35033f7065e047ba",
+        "rev": "049a19ea382e5709036553407e18d9c74a41da06",
         "type": "github"
       }
     },

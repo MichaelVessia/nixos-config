@@ -54,6 +54,8 @@ in {
       [ -f "$SECRETS_DIR/flocasts_npm_token" ] && export FLOCASTS_NPM_TOKEN="$(<"$SECRETS_DIR/flocasts_npm_token")"
       [ -f "$SECRETS_DIR/github_token" ] && export GITHUB_TOKEN="$(<"$SECRETS_DIR/github_token")"
       [ -f "$SECRETS_DIR/typesafe_api_key" ] && export TYPESAFE_API_KEY="$(<"$SECRETS_DIR/typesafe_api_key")"
+      # dev-machine cannot read nixos-secrets, so its key is a local 0600 file.
+      [ -z "''${TYPESAFE_API_KEY:-}" ] && [ -f "$HOME/.config/typesafe/api_key" ] && export TYPESAFE_API_KEY="$(<"$HOME/.config/typesafe/api_key")"
     '';
 
     shellAliases = {

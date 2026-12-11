@@ -23,7 +23,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     t3-pstack = {
-      url = "github:chhoumann/t3-pstack/d444bf1dcdff271278b0c3bd35033f7065e047ba";
+      url = "github:chhoumann/t3-pstack/049a19ea382e5709036553407e18d9c74a41da06";
       flake = false;
     };
     llm-agents.url = "github:numtide/llm-agents.nix";

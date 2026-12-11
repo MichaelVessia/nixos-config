@@ -1,23 +1,26 @@
---- a/tools/install/antigravity.mjs
-+++ b/tools/install/antigravity.mjs
-@@ -5,7 +5,7 @@
- // writes ~/.gemini whatever GEMINI_HOME says, so the installer copies the
- // plugin tree into each profile itself. The older ACP runtime (1.4.x) that
- // earlier T3 releases installed loads no plugins or session-start hooks.
--import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
-+import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
- import { dirname, join } from "node:path";
-
- import { check, pluginIntact, readJson, tempBeside } from "./common.mjs";
-@@ -41,6 +41,11 @@
-   // and files a release dropped do not linger.
+--- a/tools/install/common.mjs
++++ b/tools/install/common.mjs
+@@ -3,7 +3,7 @@
+ // shape of a doctor check.
+ import { execFileSync } from "node:child_process";
+ import { randomUUID } from "node:crypto";
+-import { chmodSync, chownSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
++import { chmodSync, chownSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { basename, delimiter, dirname, extname, join, resolve } from "node:path";
+ 
+@@ -222,6 +222,14 @@
+   mkdirSync(dirname(path), { recursive: true });
    const fresh = tempBeside(path);
    cpSync(pluginRoot, fresh, { recursive: true });
-+  // Store directories are read-only. Make the copy removable on the next update.
++  // Store copies are read-only. Give the owner write permission so fill can
++  // write into the copy and the next update can remove it.
 +  chmodSync(fresh, 0o700);
 +  for (const entry of readdirSync(fresh, { recursive: true, withFileTypes: true })) {
-+    if (entry.isDirectory()) chmodSync(join(entry.parentPath, entry.name), 0o700);
++    const entryPath = join(entry.parentPath, entry.name);
++    if (entry.isDirectory()) chmodSync(entryPath, 0o700);
++    else if (entry.isFile()) chmodSync(entryPath, statSync(entryPath).mode | 0o200);
 +  }
+   fill(fresh);
    const old = existsSync(path) ? tempBeside(path) : undefined;
    if (old) renameSync(path, old);
-   renameSync(fresh, path);
