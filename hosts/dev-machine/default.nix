@@ -92,6 +92,39 @@ in {
   };
   systemd.services.docker.unitConfig.RequiresMountsFor = "/workspace";
 
+  # Agents can fill a volume in hours. Check every 15 minutes, log a warning
+  # when a volume reaches 90%, and show it in each new interactive shell.
+  systemd.services.disk-alert = {
+    path = [pkgs.coreutils pkgs.gnused];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      alerts=$(df --output=pcent,avail,target -h / /workspace | tail -n +2 |
+        while read -r pcent avail target; do
+          if [ "''${pcent%\%}" -ge 90 ]; then
+            echo "$target is $pcent full ($avail free)"
+          fi
+        done)
+      if [ -n "$alerts" ]; then
+        printf '%s\n' "$alerts" > /run/disk-alert
+        printf '%s\n' "$alerts" | sed 's/^/<4>/'
+      else
+        rm -f /run/disk-alert
+      fi
+    '';
+  };
+  systemd.timers.disk-alert = {
+    wantedBy = ["timers.target"];
+    timerConfig = {
+      OnBootSec = "1min";
+      OnUnitActiveSec = "15min";
+    };
+  };
+  environment.interactiveShellInit = ''
+    if [ -s /run/disk-alert ]; then
+      printf '\033[1;31mDisk alert:\033[0m %s\n' "$(cat /run/disk-alert)"
+    fi
+  '';
+
   # T3 Code's SSH backend runs its downloaded generic-Linux release binary.
   programs.nix-ld.enable = true;
   # T3 Code's preview browser, a downloaded chrome-headless-shell.

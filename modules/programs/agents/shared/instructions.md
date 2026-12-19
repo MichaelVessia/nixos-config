@@ -3,12 +3,21 @@
 - Reply to the user only in ASD-STE100 Simplified Technical English.
 - Be extremely concise, but use correct grammar.
 - Skip em dashes. Use commas, parentheses, or periods.
-- Add no AI attribution to text sent under Michael's name: PR descriptions,
-  commit messages, Slack messages, tickets. No "Drafted by Claude",
-  "AI-assisted" footers or `Co-Authored-By` trailers, and do not copy them from
-  earlier PRs. Exceptions: for GitHub comments, follow the
-  `leaving-pr-comments` skill. When a repository's `AGENTS.md` or PR template
-  requires an AI assistance disclosure, include it as that repository specifies.
+- Disclose AI assistance in every PR description. When a repository's
+  `AGENTS.md` or PR template sets a format, use it. Otherwise put this card at
+  the top of the description, with one bullet for each AI tool used for
+  implementation, review, or PR preparation, including delegates:
+
+  ```markdown
+  > [!NOTE]
+  > **AI assistance:**
+  > - [role]: model `[model]`, effort `[effort]`, harness `[app or agent runner]`
+  ```
+
+  Give exact values. Write "not exposed" for a setting you cannot inspect. Do
+  not guess. Keep the card current when you update the PR. Use this card in
+  place of generic footers such as "Generated with Claude Code".
+- For GitHub comments, follow the `leaving-pr-comments` skill.
 
 # Code
 
