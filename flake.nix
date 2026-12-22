@@ -221,33 +221,6 @@
         ];
       };
 
-      foundry = let
-        username = "michaelvessia";
-        specialArgs = {
-          inherit username inputs pkgs-unstable;
-        };
-      in
-        nixpkgs.lib.nixosSystem {
-          inherit specialArgs;
-          system = "x86_64-linux";
-          modules = [
-            ./hosts/foundry
-            ./modules/nix-gc.nix
-            ./modules/grok-requirements.nix
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-              home-manager.sharedModules = [
-                sops-nix.homeManagerModules.sops
-              ];
-              home-manager.extraSpecialArgs = inputs // specialArgs;
-              home-manager.users.${username} = import ./users/foundry/home.nix;
-            }
-          ];
-        };
-
       dev-machine = let
         username = "michaelvessia";
         specialArgs = {
@@ -293,9 +266,7 @@
             deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.${name};
         };
       in {
-        # Join ["from-framework13" "from-forge"] once the Mini S cuts over from foundry.
-        arcade = nixosNode "arcade" [];
-        foundry = nixosNode "foundry" ["from-flomac" "from-framework13"];
+        arcade = nixosNode "arcade" ["from-framework13" "from-forge"];
         forge = nixosNode "forge" ["from-framework13"];
         sentinel = {
           hostname = "192.168.1.37";

@@ -13,7 +13,7 @@ CHECK_CONNECTIONS = """
 const inventory = await tools.executor.coreTools.connections.list({});
 if (!inventory.ok) return { error: inventory.error.message };
 const checks = [];
-for (const integration of ['t3_flomac', 't3_dev_machine', 't3_foundry']) {
+for (const integration of ['t3_flomac', 't3_dev_machine']) {
   const connection = inventory.data.connections.find(c => c.integration === integration);
   if (!connection) return { error: integration + ': no saved connection' };
   const path = connection.address.replace(/^tools\\./, '') + '.t3_environment_read';
@@ -97,8 +97,8 @@ def main():
         if result.get("error"):
             raise RuntimeError(result["error"])
         checks = result.get("checks", [])
-        if len(checks) != 3:
-            raise RuntimeError("Executor did not verify all three T3 connections")
+        if len(checks) != 2:
+            raise RuntimeError("Executor did not verify both T3 connections")
         for check in checks:
             print(f"PASS: {check['integration']} through {check['address']} ({check['label']})")
     finally:

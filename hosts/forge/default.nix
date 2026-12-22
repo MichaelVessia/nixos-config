@@ -41,7 +41,7 @@ in {
   users.users.michaelvessia = {
     # Keeps T3 Code's systemd user service running without a login session.
     linger = true;
-    openssh.authorizedKeys.keys = sshKeys.framework13.nixos ++ sshKeys.foundry.nixos;
+    openssh.authorizedKeys.keys = sshKeys.framework13.nixos;
   };
 
   # The desktop is already on the advertised homelab subnet. Accepting that

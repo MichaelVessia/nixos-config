@@ -240,8 +240,7 @@ in {
     name = username;
     home = "/Users/${username}";
     openssh.authorizedKeys.keys =
-      sshKeys.foundry.darwin
-      ++ sshKeys.forge.darwin
+      sshKeys.forge.darwin
       ++ sshKeys.devMachine.darwin;
   };
 
@@ -253,7 +252,7 @@ in {
     nameserver 192.168.1.200
   '';
 
-  # Reach the work apps through Hearth's tailnet endpoint, as Foundry does. Public DNS
+  # Reach the work apps through Hearth's tailnet endpoint. Public DNS
   # gives their LAN address, which flomac cannot reach. nix-darwin has no
   # networking.hosts, so activation keeps one marked line in /etc/hosts.
   system.activationScripts.postActivation.text = let

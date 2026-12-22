@@ -8,8 +8,7 @@
   personalSshKeys = sshKeys.framework13.nixos ++ sshKeys.forge.nixos;
 in {
   imports = [
-    # Keep the Mini S disk layout for the cutover from foundry.
-    ../foundry/hardware-configuration.nix
+    ./hardware-configuration.nix
     ../../modules/ssh-server.nix
     ../../modules/homelab-ca/nixos.nix
     ../../modules/host-metrics.nix
