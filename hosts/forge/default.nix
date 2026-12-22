@@ -67,6 +67,8 @@ in {
     openFirewall = true;
     settings = {
       capture = "wlr";
+      # Allow pairing and admin POSTs through Tailscale Serve.
+      csrf_allowed_origins = "https://forge.bison-gray.ts.net:47990";
       # Stream the ONN monitor. Sessions match by output name, not by index.
       output_name = "DP-2";
       # niri opens windows and sends controller input on the focused monitor.
