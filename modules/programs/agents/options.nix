@@ -14,7 +14,7 @@
 
   options.agentHarnesses.cliproxyHub.url = lib.mkOption {
     type = lib.types.str;
-    default = "https://foundry.bison-gray.ts.net:8317";
+    default = "https://hearth.bison-gray.ts.net:8317";
     description = "CLIProxyAPI hub that pools the Claude and Codex subscription logins.";
   };
 

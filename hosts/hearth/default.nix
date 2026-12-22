@@ -16,6 +16,7 @@ in {
     ./music-assistant.nix
     ./telemetry.nix
     ./sentinel-dns-sync.nix
+    ./cliproxyapi.nix
     ../../modules/homelab
     ../../modules/homelab-ca/nixos.nix
     ../../modules/host-metrics.nix
