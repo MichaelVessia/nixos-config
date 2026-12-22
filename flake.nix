@@ -212,6 +212,15 @@
           ];
         };
 
+      arcade = nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs.username = "michaelvessia";
+        modules = [
+          ./hosts/arcade
+          ./modules/nix-gc.nix
+        ];
+      };
+
       foundry = let
         username = "michaelvessia";
         specialArgs = {
@@ -284,6 +293,7 @@
             deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.${name};
         };
       in {
+        arcade = nixosNode "arcade" ["from-framework13" "from-forge"];
         foundry = nixosNode "foundry" ["from-flomac" "from-framework13"];
         forge = nixosNode "forge" ["from-framework13"];
         sentinel = {

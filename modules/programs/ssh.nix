@@ -20,7 +20,7 @@ in {
         AddKeysToAgent = "yes";
       };
       "managed-nixos" = {
-        header = "Host dev-machine forge foundry framework13 hearth sentinel";
+        header = "Host arcade dev-machine forge foundry framework13 hearth sentinel";
         IdentityFile = "~/.ssh/id_mldsa44_ed25519";
         HostKeyAlgorithms = algorithms.signature;
         PubkeyAcceptedAlgorithms = algorithms.signature;
@@ -30,6 +30,10 @@ in {
         HostName = "github.com";
         User = "git";
         IdentityFile = "~/.ssh/id_rsa_legacy";
+      };
+      "arcade" = {
+        HostName = "arcade";
+        User = "michaelvessia";
       };
       "foundry" =
         {
