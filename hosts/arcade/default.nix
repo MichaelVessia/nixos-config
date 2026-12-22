@@ -127,6 +127,7 @@ in {
       LIBVA_DRIVER_NAME = "iHD";
     };
   };
+  systemd.services."getty@tty1".enable = false;
   systemd.services."cage-tty1".serviceConfig = {
     Restart = "always";
     RestartSec = 2;
