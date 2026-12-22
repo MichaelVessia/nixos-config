@@ -67,6 +67,9 @@ in {
     openFirewall = true;
     settings = {
       capture = "wlr";
+      encoder = "nvenc";
+      nvenc_preset = 1;
+      nvenc_spatial_aq = "disabled";
       # Allow pairing and admin POSTs through Tailscale Serve.
       csrf_allowed_origins = "https://forge.bison-gray.ts.net:47990";
       # Stream the ONN monitor. Sessions match by output name, not by index.

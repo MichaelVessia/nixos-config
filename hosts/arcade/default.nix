@@ -16,11 +16,14 @@ in {
 
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
-  # Keep the Intel Alder Lake-N HDMI HDA codec awake across idle periods and TV
-  # power cycles; default power_save=10 wedges HDMI PCM clocks on TV wake.
+  # Keep the Intel Alder Lake-N HDMI HDA codec and Bluetooth USB radio awake;
+  # default power_save=10 wedges HDMI PCM clocks on TV wake and btusb
+  # autosuspend adds controller wake jitter.
   boot.extraModprobeConfig = ''
     options snd_hda_intel power_save=0 power_save_controller=N
+    options btusb enable_autosuspend=0
   '';
+  powerManagement.cpuFreqGovernor = "performance";
 
   networking.hostName = "arcade";
   networking.networkmanager.enable = true;
@@ -72,6 +75,7 @@ in {
   # HDMI clock renegotiates.
   services.udev.extraRules = ''
     ACTION=="change", SUBSYSTEM=="drm", ENV{HOTPLUG}=="1", TAG+="systemd", ENV{SYSTEMD_WANTS}+="arcade-hdmi-audio-reset.service"
+    ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="8087", ATTR{idProduct}=="0026", ATTR{power/control}="on"
   '';
   systemd.services.arcade-hdmi-audio-reset = {
     description = "Reset HDMI audio profile after TV hotplug";
@@ -105,9 +109,16 @@ in {
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
-    settings.General = {
-      FastConnectable = true;
-      JustWorksRepairing = "always";
+    settings = {
+      General = {
+        FastConnectable = true;
+        JustWorksRepairing = "always";
+      };
+      LE = {
+        MinConnectionInterval = 6;
+        MaxConnectionInterval = 6;
+        ConnectionLatency = 0;
+      };
     };
     input.General = {
       ClassicBondedOnly = false;
