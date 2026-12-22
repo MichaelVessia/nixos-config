@@ -106,7 +106,7 @@ in {
   systemd.services.cliproxyapi = {
     description = "CLIProxyAPI hub";
     wantedBy = ["multi-user.target"];
-    after = ["network-online.target" "tailscaled.service"];
+    after = ["network-online.target" "tailscaled.service" "homelab-tailscale-serve.service"];
     wants = ["network-online.target" "tailscaled.service"];
     serviceConfig = {
       User = "cliproxyapi";

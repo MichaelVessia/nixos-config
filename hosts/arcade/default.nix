@@ -20,6 +20,7 @@ in {
 
   networking.hostName = "arcade";
   networking.networkmanager.enable = true;
+  networking.firewall.allowedUDPPorts = [5353];
   time.timeZone = "America/New_York";
   i18n.defaultLocale = "en_US.UTF-8";
 
@@ -61,6 +62,10 @@ in {
       QT_QPA_PLATFORM = "wayland";
       LIBVA_DRIVER_NAME = "iHD";
     };
+  };
+  systemd.services."cage-tty1".serviceConfig = {
+    Restart = "always";
+    RestartSec = 2;
   };
 
   services.openssh = {

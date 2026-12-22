@@ -293,7 +293,8 @@
             deploy-rs.lib.x86_64-linux.activate.nixos self.nixosConfigurations.${name};
         };
       in {
-        arcade = nixosNode "arcade" ["from-framework13" "from-forge"];
+        # Join ["from-framework13" "from-forge"] once the Mini S cuts over from foundry.
+        arcade = nixosNode "arcade" [];
         foundry = nixosNode "foundry" ["from-flomac" "from-framework13"];
         forge = nixosNode "forge" ["from-framework13"];
         sentinel = {
