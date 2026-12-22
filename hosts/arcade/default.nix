@@ -47,7 +47,11 @@ in {
     powerOnBoot = true;
     settings.General = {
       FastConnectable = true;
-      Privacy = "device";
+      JustWorksRepairing = "always";
+    };
+    input.General = {
+      ClassicBondedOnly = false;
+      UserspaceHID = true;
     };
   };
   hardware.xpadneo.enable = true;
