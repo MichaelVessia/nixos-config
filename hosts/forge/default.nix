@@ -70,8 +70,9 @@ in {
       encoder = "nvenc";
       nvenc_preset = 1;
       nvenc_spatial_aq = "disabled";
-      # Allow pairing and admin POSTs through Tailscale Serve.
-      csrf_allowed_origins = "https://forge.bison-gray.ts.net:47990";
+      # Allow pairing and admin POSTs through Tailscale Serve (port 47991 to
+      # avoid colliding with Sunshine's 0.0.0.0:47990 bind at boot).
+      csrf_allowed_origins = "https://forge.bison-gray.ts.net:47991";
       # Stream the ONN monitor. Sessions match by output name, not by index.
       output_name = "DP-2";
       # niri opens windows and sends controller input on the focused monitor.
