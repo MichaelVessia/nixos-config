@@ -41,7 +41,7 @@ in {
   users.users.michaelvessia = {
     # Keeps T3 Code's systemd user service running without a login session.
     linger = true;
-    openssh.authorizedKeys.keys = sshKeys.framework13.nixos ++ sshKeys.foundry.nixos;
+    openssh.authorizedKeys.keys = sshKeys.framework13.nixos;
   };
 
   # The desktop is already on the advertised homelab subnet. Accepting that
@@ -67,6 +67,12 @@ in {
     openFirewall = true;
     settings = {
       capture = "wlr";
+      encoder = "nvenc";
+      nvenc_preset = 1;
+      nvenc_spatial_aq = "disabled";
+      # Allow pairing and admin POSTs through Tailscale Serve (port 47991 to
+      # avoid colliding with Sunshine's 0.0.0.0:47990 bind at boot).
+      csrf_allowed_origins = "https://forge.bison-gray.ts.net:47991";
       # Stream the ONN monitor. Sessions match by output name, not by index.
       output_name = "DP-2";
       # niri opens windows and sends controller input on the focused monitor.

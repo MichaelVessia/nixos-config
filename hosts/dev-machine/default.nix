@@ -24,7 +24,7 @@ in {
     description = "Dev Machine user";
     extraGroups = ["wheel" "docker"];
     shell = pkgs.zsh;
-    openssh.authorizedKeys.keys = sshKeys.flomac.nixos ++ sshKeys.foundry.nixos;
+    openssh.authorizedKeys.keys = sshKeys.flomac.nixos;
   };
 
   # The user has no password, so sudo cannot ask for one.

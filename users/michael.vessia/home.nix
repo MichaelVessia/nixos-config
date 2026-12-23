@@ -19,8 +19,8 @@
   home.homeDirectory = "/Users/michael.vessia";
 
   programs.ssh.includes = ["~/.namespace/ssh/*.ssh"];
-  # EC2 Dev Machine; manage it with scripts/dev-machine/devm. Only flomac and
-  # foundry may reach it.
+  # EC2 Dev Machine; manage it with scripts/dev-machine/devm. Only flomac may
+  # reach it.
   programs.ssh.settings."dev-machine" = {
     HostName = "dev-machine.bison-gray.ts.net";
     User = "michaelvessia";

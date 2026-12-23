@@ -29,26 +29,26 @@ pushes a host's configuration over SSH. Run it from the repository root, where
 direnv loads the dev shell, or prefix it with `nix develop --command`.
 
 ```bash
-deploy -s .#foundry                          # one host
-deploy -s --targets .#foundry .#dev-machine  # several hosts
+deploy -s .#arcade                           # one host
+deploy -s --targets .#arcade .#hearth        # several hosts
 deploy -s .                                  # every host in deploy.nodes
-deploy -s --dry-activate .#foundry           # build and show changes only
+deploy -s --dry-activate .#arcade            # build and show changes only
 ```
 
 - `-s` (`--skip-checks`) skips `nix flake check`. The flake defines no deploy
   checks, and the check evaluates every host.
-- Nodes are in `deploy.nodes` in `flake.nix`: foundry, forge, framework13,
-  dev-machine, and flomac. Use `reload` for the machine you are on.
+- Nodes are in `deploy.nodes` in `flake.nix`: arcade, forge, hearth, sentinel,
+  framework13, dev-machine, and flomac. Use `reload` for the machine you are on.
 - The deploying machine evaluates the flake and builds each closure, then
   copies it to the target, so targets never build. Only the deploying machine
   needs private GitHub access (`garage`). The target's Nix daemon must accept
   unsigned paths from the SSH user: root, or a user in `trusted-users`.
 - Flomac cannot build Linux closures. Add `--remote-build` when you deploy
   from flomac (`fleet` does this). Flomac's own node always builds on flomac.
-- deploy-rs logs in as root by SSH key on foundry, forge, and framework13, so
-  it asks for no password. Dev-machine logs in as `michaelvessia` and has
-  passwordless sudo. Flomac logs in as `michael.vessia` and asks for the sudo
-  password.
+- deploy-rs logs in as root by SSH key on arcade, forge, hearth, and
+  framework13, so it asks for no password. Dev-machine logs in as
+  `michaelvessia` and has passwordless sudo. Flomac logs in as
+  `michael.vessia` and asks for the sudo password.
 - If a host stops answering SSH after activation, deploy-rs rolls it back
   (magic rollback). If one host fails in a multi-host run, deploy-rs also rolls
   back the hosts it already deployed in that run.
@@ -61,19 +61,18 @@ tested configurations stay active until the next reboot. A failed host does
 not roll back the hosts that succeeded. Update a node's
 groups when you change which keys it accepts.
 
-Foundry, forge, and framework13 must authorize the deploying machine's SSH key
-for `root`. Your normal user is not in Nix `trusted-users` on them, because a
-trusted user can get root. On dev-machine and flomac, the SSH user must be in
-`trusted-users`. With the current keys:
+Arcade, forge, hearth, and framework13 must authorize the deploying machine's
+SSH key for `root`. Your normal user is not in Nix `trusted-users` on them,
+because a trusted user can get root. On dev-machine and flomac, the SSH user
+must be in `trusted-users`. With the current keys:
 
 | Deploy from | Hosts |
 |---|---|
-| framework13 | foundry, forge |
-| forge | framework13 |
-| flomac | foundry, dev-machine |
-| foundry | dev-machine, once foundry has private GitHub access |
+| framework13 | arcade, forge, hearth, sentinel |
+| forge | arcade, framework13, hearth |
+| flomac | dev-machine |
 
-Dev-machine deploys nothing. Only flomac and foundry may reach it, and its key
+Dev-machine deploys nothing. Only flomac may reach it, and its key
 on flomac is for scrawl captures.
 
 Keep framework13 isolated from flomac: do not authorize flomac's key on it or
@@ -81,7 +80,7 @@ give flomac an SSH alias for it. A host accepts root deploys (framework13
 accepts forge's key, with sshd on Tailscale only) only after one `reload` on
 it applies `hosts/<name>/default.nix`. A forge deploy needs
 private GitHub access on forge. Flomac uses Determinate Nix, so its
-`trusted-users` is in `/etc/nix/nix.custom.conf`. Foundry, forge, and
+`trusted-users` is in `/etc/nix/nix.custom.conf`. Forge and
 dev-machine can reach flomac over SSH, but a deploy from them also needs
 private GitHub access there and macOS Remote Login on flomac. Until then, use
 `reload` on flomac.
@@ -91,7 +90,8 @@ through Home Manager, pinned by version and checksum in
 `modules/programs/t3code-nightly/package.nix`. After rebuilding, launch it
 with `t3code-desktop` or **T3 Code (Nightly)** from the application launcher.
 Personal hosts (`framework13` and `forge`) stay separate from the work/hub
-setup (`flomac`, `dev-machine`, `foundry`): they use personal Antigravity,
+setup (`flomac`, `dev-machine`, with the CLIProxyAPI hub hosted on `hearth`):
+they use personal Antigravity,
 direct xAI (`grok login`), and direct OpenAI Codex (`codex login`), with no
 CLIProxyAPI hub or Claude Code. In-app automatic updates are
 disabled because Nix manages the installed desktop version; update the
@@ -127,7 +127,7 @@ On Forge, apply the configuration with
 configured, or import an authenticated machine's built closure as root and use
 `sudo nixos-rebuild switch --store-path <system-store-path>` for the first deployment.
 Tailscale and agent OAuth authorization are separate machine-local steps.
-Forge authorizes the Framework and Foundry SSH public keys (not Flomac). It
+Forge authorizes the Framework SSH public key (not Flomac). It
 enables `linger` and `modules/agent-memory.nix` for `t3code.service`, and it
 does not install the `flo` CLI.
 Forge disables accepted Tailscale subnet routes because it is already on the
@@ -138,52 +138,14 @@ enabled for access away from home. Forge's Tailscale operator is `michaelvessia`
 Forge uses the shared host metrics collector. In Maple, filter host metrics
 by `host.name=forge` or `service.name=forge-host`.
 
-### Foundry headless devbox
+### Arcade TV streaming client
 
-`foundry` is an x86_64 NixOS devbox with the login user `michaelvessia`, no desktop,
-and a Btrfs SSD. Its installer-generated mounts are preserved in
-`hosts/foundry/hardware-configuration.nix`; regenerate that file on the machine
-if the disk layout changes. The headless Home Manager profile in
-`users/foundry/home.nix` reuses the shell, Git, Neovim, and
-agent modules without importing the desktop package collection.
-
-Keep the repository at `/home/michaelvessia/nixos-config`: agent settings use writable
-links into that checkout. Agent OAuth credentials and private GitHub access
-must be authorized separately; no private credentials are copied automatically.
-SSH accepts the configured Framework and Mac Ed25519 keys for both the login
-user and root. Deploy-rs uses root. SSH password login is disabled. Sudo still requires the user's password. The `michaelvessia`
-user is trusted by Nix, like the existing dev host's admin user.
-
-Foundry includes the Google Cloud CLI. After rebuilding, sign in as the
-`michaelvessia` user on Foundry with `gcloud auth login --no-launch-browser`.
-Follow the printed URL in your browser and enter the authorization code in
-that terminal. Agents on Foundry can then use this login. For Cloud Build
-checks, pass `--project=flosports-174016`; the account needs permission to
-read the build and its logs. Credentials remain outside this repository.
-
-Foundry joins the tailnet; the shared SSH module defines `ssh foundry` as
-`michaelvessia@foundry` through MagicDNS. Rebuild the client machine to activate the
-shortcut. The `michaelvessia` user is a Tailscale operator and lingers, so the T3
-Code user service can publish itself with Tailscale Serve.
-
-In Maple, filter Foundry host metrics by `host.name=foundry` or
-`service.name=foundry-host`.
-
-Build from an existing authenticated x86_64 machine:
-
-```bash
-nix build .#nixosConfigurations.foundry.config.system.build.toplevel --no-link
-```
-
-After the first deployment, deploy updates from an authenticated machine with
-`deploy -s .#foundry` (see "Deploying to other hosts"). Foundry needs no
-private GitHub credentials.
-
-The initial stock installation does not yet trust the `michaelvessia` Nix user, so
-the first deployment needs a root import of the locally built closure before
-activation (`sudo nixos-rebuild switch --store-path <system-store-path>`).
-Confirm a fresh key-based SSH connection and a reboot before removing the
-monitor.
+`arcade` is an Intel N100 Beelink Mini S running a minimal NixOS Cage kiosk
+that boots directly into Moonlight-Qt on Wayland with Intel VA-API decoding,
+PipeWire HDMI audio, Bluetooth (`xpadneo`), and Xbox Wireless Adapter (`xone`)
+support. Its Btrfs layout lives in `hosts/arcade/hardware-configuration.nix`.
+Deploy updates with `deploy -s .#arcade` (or `fleet` from `framework13` /
+`forge`).
 
 ### Dev Machine (EC2)
 
@@ -219,7 +181,7 @@ NixOS uses `modules/host-metrics.nix`. Flomac uses
 `/var/log/otelcol-host-metrics.log`. Darwin omits paging and created-process
 metrics. The Framework13 development VM disables the collector.
 
-The NixOS collector on `framework13`, `forge`, and `foundry` sends
+The NixOS collector on `framework13`, `forge`, and `arcade` sends
 system-wide journal warnings and higher severities to Maple. It also sends
 notice and info entries from `t3code.service`, `tailscaled.service`, and
 `sshd.service`. To find these entries in Maple, filter by
@@ -227,10 +189,10 @@ notice and info entries from `t3code.service`, `tailscaled.service`, and
 pipeline.
 
 T3 Code sends traces, metrics, and logs to Maple on `framework13`, `forge`,
-`foundry`, and `flomac`. Caddy adds the ingest key for allowed sources.
-Flomac and Foundry route `maple.home.vessia.net` through Tailscale Serve on
+and `flomac`. Caddy adds the ingest key for allowed sources.
+Flomac routes `maple.home.vessia.net` through Tailscale Serve on
 Hearth (`100.97.48.31`). This route supports OTLP at home and away. The Tailscale
-ACL permits access to `group:admins`, `tag:work-foundry`, and `tag:work-flomac`.
+ACL permits access to `group:admins` and `tag:work-flomac`.
 
 After `reload`, restart T3 Code on macOS to load the new OTLP environment
 variables. On Linux, run `systemctl --user restart t3code.service`.
@@ -255,7 +217,7 @@ preserving externally installed sibling skills.
 The `immich-albums` skill searches event photos and videos through Executor,
 checks visual samples and capture metadata, handles motion-photo companions, and
 creates verified private albums without changing originals. It is enabled only
-on homelab-enabled hosts (`framework13`), not `foundry` or `flomac`. Rebuild to
+on homelab-enabled hosts (`framework13`), not `flomac`. Rebuild to
 install it, then start a new agent session to load its catalog entry.
 
 ## Agent MCP servers
@@ -310,7 +272,7 @@ unauthenticated EC2 first boot still works.
 ### Setup (new machine)
 
 1. Provision a post-quantum age key (`age-keygen -pq`):
-   - Personal workstations (`framework13`, `forge`, `flomac`, `foundry`): `~/.config/sops/age/keys.txt` (`chmod 600`)
+   - Personal workstations (`framework13`, `forge`, `flomac`): `~/.config/sops/age/keys.txt` (`chmod 600`)
    - Headless servers (`hearth`, `sentinel`): `/var/lib/sops-nix/key.txt` (`chmod 600`, `root:root`)
 
 2. Enter devShell for tools:

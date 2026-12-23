@@ -20,7 +20,7 @@ in {
         AddKeysToAgent = "yes";
       };
       "managed-nixos" = {
-        header = "Host arcade dev-machine forge foundry framework13 hearth sentinel";
+        header = "Host arcade dev-machine forge framework13 hearth sentinel";
         IdentityFile = "~/.ssh/id_mldsa44_ed25519";
         HostKeyAlgorithms = algorithms.signature;
         PubkeyAcceptedAlgorithms = algorithms.signature;
@@ -35,17 +35,6 @@ in {
         HostName = "arcade";
         User = "michaelvessia";
       };
-      "foundry" =
-        {
-          HostName =
-            if pkgs.stdenv.hostPlatform.isDarwin
-            then "foundry.bison-gray.ts.net"
-            else "foundry";
-          User = "michaelvessia";
-        }
-        // lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-          HostKeyAlias = "192.168.1.18";
-        };
       "flomac" = {
         HostName = "c6dwvf3hjg.bison-gray.ts.net";
         User = "michael.vessia";
