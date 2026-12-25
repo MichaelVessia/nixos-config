@@ -16,9 +16,14 @@
     ../../modules/programs/git.nix
     ../../modules/programs/shell.nix
     ../../modules/programs/ssh.nix
+    # Only the memory limits: this host sends no T3 telemetry.
+    ../../modules/programs/t3-memory.nix
   ];
 
   scripts.groups = ["git"];
+
+  # This host only runs agents, so they can use more than the shared default.
+  t3Memory.agentsMax = "80%";
 
   # dev-machine has no sops key. Copy the hub client key here by hand.
   agentHarnesses.cliproxyHub.keyFile = "/home/michaelvessia/.config/cliproxyapi/access-key";
@@ -30,6 +35,8 @@
     # Agent installs fill these, so keep them on the workspace volume with
     # the clones instead of the root volume.
     BUN_INSTALL_CACHE_DIR = "/workspace/michaelvessia/cache/bun";
+    # Nx keeps up to 10% of the volume by default. All worktrees share its cache.
+    NX_MAX_CACHE_SIZE = "20GB";
     npm_config_cache = "/workspace/michaelvessia/cache/npm";
     pnpm_config_store_dir = "/workspace/michaelvessia/cache/pnpm-store";
     # agent-browser does not search PATH for Chrome, and its downloaded

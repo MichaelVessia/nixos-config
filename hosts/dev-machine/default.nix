@@ -12,6 +12,7 @@ in {
   imports = [
     "${modulesPath}/virtualisation/amazon-image.nix"
     ../../modules/ssh-server.nix
+    ../../modules/agent-memory.nix
   ];
 
   networking.hostName = "dev-machine";
