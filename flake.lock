@@ -291,11 +291,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798402618,
-        "narHash": "sha256-LQI+GyOA3ZavI41yxZNe/r55leOvq8aqiWlSyriSBjE=",
+        "lastModified": 1798408377,
+        "narHash": "sha256-N/iWQshrEDLAvkrXibtddkodIRKhj89Xk33LKhOzZsI=",
         "owner": "MichaelVessia",
         "repo": "hemoglowbin",
-        "rev": "69c069607425c26c04b75cd7423c015ba6ae7ceb",
+        "rev": "c31a1ea4e6b6a9d26e934fff4942e02112a24ae1",
         "type": "github"
       },
       "original": {
