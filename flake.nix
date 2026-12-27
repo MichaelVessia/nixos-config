@@ -49,6 +49,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
     };
+    # Private repo, so fetch it over SSH.
+    hemoglowbin = {
+      url = "git+ssh://git@github.com/MichaelVessia/hemoglowbin.git?ref=main";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     sops-nix = {
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";

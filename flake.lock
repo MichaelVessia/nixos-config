@@ -284,6 +284,27 @@
         "type": "github"
       }
     },
+    "hemoglowbin": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798402280,
+        "narHash": "sha256-hitS8NCGHd8pWke+8r2VR0feYIYX26u88di+nzmVGbY=",
+        "ref": "main",
+        "rev": "5c86e2ca6f590edec654c922e89ea4bb701a4dcb",
+        "revCount": 1,
+        "type": "git",
+        "url": "ssh://git@github.com/MichaelVessia/hemoglowbin.git"
+      },
+      "original": {
+        "ref": "main",
+        "type": "git",
+        "url": "ssh://git@github.com/MichaelVessia/hemoglowbin.git"
+      }
+    },
     "hex": {
       "inputs": {
         "home-manager": [
@@ -615,6 +636,7 @@
         "dms": "dms",
         "ghostty": "ghostty",
         "grok-bot": "grok-bot",
+        "hemoglowbin": "hemoglowbin",
         "hex": "hex",
         "home-manager": "home-manager_2",
         "llm-agents": "llm-agents",

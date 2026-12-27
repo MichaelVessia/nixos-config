@@ -14,6 +14,7 @@
     ../../modules/programs/agents/grok.nix
     ../../modules/programs/niri.nix
     ../../modules/programs/hex
+    ../../modules/programs/hemoglowbin.nix
   ];
 
   home.packages = [

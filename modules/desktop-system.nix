@@ -1,9 +1,11 @@
 {
   config,
   pkgs,
+  inputs,
   ...
 }: {
   imports = [
+    inputs.hemoglowbin.nixosModules.default
     ./desktop/niri.nix
     ./hardware/printing.nix
     ./homelab-ca/nixos.nix
