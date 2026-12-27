@@ -291,18 +291,17 @@
         ]
       },
       "locked": {
-        "lastModified": 1798402280,
-        "narHash": "sha256-hitS8NCGHd8pWke+8r2VR0feYIYX26u88di+nzmVGbY=",
-        "ref": "main",
-        "rev": "5c86e2ca6f590edec654c922e89ea4bb701a4dcb",
-        "revCount": 1,
-        "type": "git",
-        "url": "ssh://git@github.com/MichaelVessia/hemoglowbin.git"
+        "lastModified": 1798402618,
+        "narHash": "sha256-LQI+GyOA3ZavI41yxZNe/r55leOvq8aqiWlSyriSBjE=",
+        "owner": "MichaelVessia",
+        "repo": "hemoglowbin",
+        "rev": "69c069607425c26c04b75cd7423c015ba6ae7ceb",
+        "type": "github"
       },
       "original": {
-        "ref": "main",
-        "type": "git",
-        "url": "ssh://git@github.com/MichaelVessia/hemoglowbin.git"
+        "owner": "MichaelVessia",
+        "repo": "hemoglowbin",
+        "type": "github"
       }
     },
     "hex": {
