@@ -9,6 +9,7 @@
   inherit (cfg.topology.network) publicDomain;
   inherit (config.sops) secrets;
   networks = ["homelab-executor"];
+  mapleDataDir = "/opt/homelab/maple/data";
   executorCaBundle = "/etc/executor/homelab-ca-bundle.crt";
 in {
   config = lib.mkIf (cfg.enable && cfg.containers.enable) {
@@ -58,11 +59,14 @@ in {
         inherit networks;
         user = "10001:10001";
         ports = ["127.0.0.1:${toString services.maple.port}:4318"];
-        volumes = ["/opt/homelab/maple/data:/data"];
+        cmd = ["start" "--checkpoint-interval" "4h"];
+        volumes = ["${mapleDataDir}:/data"];
         environmentFiles = [secrets.homelab_maple_env.path];
         environment.MAPLE_TELEMETRY = "off";
         extraOptions = ["--network-alias=maple" "--stop-timeout=30"];
       };
     };
+
+    systemd.services.docker-homelab-maple.unitConfig.RequiresMountsFor = mapleDataDir;
   };
 }
