@@ -47,6 +47,12 @@ in {
                 mountpoint = snapshotVolumes.opt;
                 inherit mountOptions;
               };
+              # Separate from @opt so Snapper does not pin deleted Maple checkpoints.
+              # nofail keeps a missing subvolume from blocking boot.
+              "@maple-data" = {
+                mountpoint = "/opt/homelab/maple/data";
+                mountOptions = mountOptions ++ ["nofail" "x-systemd.before=systemd-tmpfiles-setup.service"];
+              };
               "@home" = {
                 mountpoint = "/home";
                 inherit mountOptions;
