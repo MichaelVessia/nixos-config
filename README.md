@@ -138,6 +138,22 @@ enabled for access away from home. Forge's Tailscale operator is `michaelvessia`
 Forge uses the shared host metrics collector. In Maple, filter host metrics
 by `host.name=forge` or `service.name=forge-host`.
 
+### Photo albums on the TVs
+
+The upstairs and downstairs TVs show Immich albums through immich-kiosk on
+`hearth`. Change an album with `kiosk-album`. It needs no deploy, and open TV
+pages refresh on their own:
+
+```bash
+ssh root@hearth kiosk-album list
+ssh root@hearth kiosk-album show
+ssh root@hearth "kiosk-album set downstairs 'Massachusetts'"   # or upstairs, all
+```
+
+The name can be partial, but it must match one album. The choices are in
+`/opt/homelab/immich-kiosk/albums.json`, and deploys keep them. All other kiosk
+settings are in `modules/homelab/containers/immich.nix`.
+
 ### Arcade TV streaming client
 
 `arcade` is an Intel N100 Beelink Mini S running a minimal NixOS Cage kiosk
