@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.homelab;
@@ -13,6 +14,56 @@
     photo
     photoUpload
   ];
+  kioskAlbum = "/?album=3ffb5931-ef84-4577-b2a8-1ddc36d4f229";
+  kioskConfig = (pkgs.formats.yaml {}).generate "immich-kiosk-config.yaml" {
+    immich_url = "http://homelab-immich-server:2283";
+    # Links and QR codes open outside the container network.
+    immich_external_url = "https://immich.${cfg.topology.network.publicDomain}";
+    show_time = false;
+    show_date = false;
+    duration = 10;
+    disable_screensaver = true;
+    optimize_images = true;
+    use_gpu = true;
+    albums = ["shared"];
+    album_order = "random";
+    memories = false;
+    show_videos = true;
+    live_photos = false;
+    show_progress_bar = false;
+    hide_cursor = true;
+    background_blur = true;
+    theme = "fade";
+    layout = "single";
+    sleep_start = "23:00";
+    sleep_end = "06:00";
+    sleep_icon = false;
+    transition = "fade";
+    fade_transition_duration = 1;
+    image_fit = "contain";
+    show_image_date = true;
+    image_date_format = "MMM D, YYYY";
+    show_image_location = true;
+    hide_countries = ["United States of America" "United States"];
+    show_owner = false;
+    show_album_name = false;
+    more_info.display = false;
+    kiosk = {
+      port = 3000;
+      behind_proxy = true;
+      disable_url_queries = false;
+      watch_config = true;
+    };
+    redirects.items =
+      map (name: {
+        inherit name;
+        url = kioskAlbum;
+        type = "internal";
+      }) [
+        "upstairs"
+        "downstairs"
+      ];
+  };
 in {
   config = lib.mkIf (cfg.enable && cfg.containers.enable) {
     virtualisation.oci-containers.containers = {
@@ -71,7 +122,8 @@ in {
         image = "ghcr.io/damongolding/immich-kiosk:0.44.2";
         inherit networks;
         ports = ["${cfg.hostIp}:${toString services.kiosk.port}:3000"];
-        volumes = ["/opt/homelab/immich-kiosk/config:/config"];
+        volumes = ["${kioskConfig}:/config/config.yaml:ro"];
+        environmentFiles = [config.sops.secrets.homelab_immich_kiosk_env.path];
         environment = {
           LANG = "en_US";
           TZ = timezone;
