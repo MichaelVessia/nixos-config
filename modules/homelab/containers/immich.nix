@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  pkgs,
   ...
 }: let
   cfg = config.homelab;
@@ -13,6 +14,22 @@
     photo
     photoUpload
   ];
+  kioskAlbum = "/?album=3ffb5931-ef84-4577-b2a8-1ddc36d4f229";
+  kioskConfig = (pkgs.formats.yaml {}).generate "immich-kiosk-config.yaml" {
+    immich_url = "http://homelab-immich-server:2283";
+    # Links and QR codes open outside the container network.
+    immich_external_url = "https://immich.${cfg.topology.network.publicDomain}";
+    kiosk.watch_config = true;
+    redirects.items =
+      map (name: {
+        inherit name;
+        url = kioskAlbum;
+        type = "internal";
+      }) [
+        "upstairs"
+        "downstairs"
+      ];
+  };
 in {
   config = lib.mkIf (cfg.enable && cfg.containers.enable) {
     virtualisation.oci-containers.containers = {
@@ -71,7 +88,8 @@ in {
         image = "ghcr.io/damongolding/immich-kiosk:0.44.2";
         inherit networks;
         ports = ["${cfg.hostIp}:${toString services.kiosk.port}:3000"];
-        volumes = ["/opt/homelab/immich-kiosk/config:/config"];
+        volumes = ["${kioskConfig}:/config/config.yaml:ro"];
+        environmentFiles = [config.sops.secrets.homelab_immich_kiosk_env.path];
         environment = {
           LANG = "en_US";
           TZ = timezone;

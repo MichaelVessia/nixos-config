@@ -79,6 +79,7 @@
     homelab_pocketid_env = "pocket-id";
     homelab_tinyauth_env = "tinyauth";
     homelab_immich_env = "immich-server";
+    homelab_immich_kiosk_env = "immich-kiosk";
     homelab_maple_env = "maple";
     homelab_tubearchivist_env = "tubearchivist";
     homelab_paperless_env = "paperless";
@@ -165,8 +166,6 @@ in {
       "d /opt/homelab/immich/postgres - - - -"
       "d /opt/homelab/immich/redis - - - -"
       "d /opt/homelab/immich/env 0750 root root -"
-      "d /opt/homelab/immich-kiosk 0755 root root -"
-      "d /opt/homelab/immich-kiosk/config - - - -"
       "d /opt/homelab/maple 0755 root root -"
       "d /opt/homelab/maple/data 0700 10001 10001 -"
       "d /opt/homelab/paperless 0755 root root -"
