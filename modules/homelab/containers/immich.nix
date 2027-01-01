@@ -14,8 +14,15 @@
     photo
     photoUpload
   ];
-  kioskAlbum = "/?album=3ffb5931-ef84-4577-b2a8-1ddc36d4f229";
-  kioskConfig = (pkgs.formats.yaml {}).generate "immich-kiosk-config.yaml" {
+  json = pkgs.formats.json {};
+  # The first album for each TV, which is also its URL path. After the first
+  # start, `kiosk-album` changes the albums in /opt/homelab/immich-kiosk.
+  kioskDefaultAlbums = json.generate "immich-kiosk-albums.json" {
+    upstairs = "3ffb5931-ef84-4577-b2a8-1ddc36d4f229";
+    downstairs = "3ffb5931-ef84-4577-b2a8-1ddc36d4f229";
+  };
+  # JSON is valid YAML. `kiosk-album` adds the redirect for each TV.
+  kioskConfig = json.generate "immich-kiosk-config.json" {
     immich_url = "http://homelab-immich-server:2283";
     # Links and QR codes open outside the container network.
     immich_external_url = "https://immich.${cfg.topology.network.publicDomain}";
@@ -54,18 +61,22 @@
       disable_url_queries = false;
       watch_config = true;
     };
-    redirects.items =
-      map (name: {
-        inherit name;
-        url = kioskAlbum;
-        type = "internal";
-      }) [
-        "upstairs"
-        "downstairs"
-      ];
+  };
+  kioskAlbum = pkgs.writeShellApplication {
+    name = "kiosk-album";
+    runtimeInputs = with pkgs; [coreutils curl gnused jq];
+    runtimeEnv = {
+      KIOSK_BASE_CONFIG = kioskConfig;
+      KIOSK_DEFAULT_ALBUMS = kioskDefaultAlbums;
+      KIOSK_ENV_FILE = config.sops.secrets.homelab_immich_kiosk_env.path;
+      IMMICH_URL = "http://${bindIp}:${toString services.immich.port}";
+    };
+    text = builtins.readFile ./kiosk-album.sh;
   };
 in {
   config = lib.mkIf (cfg.enable && cfg.containers.enable) {
+    environment.systemPackages = [kioskAlbum];
+
     virtualisation.oci-containers.containers = {
       homelab-immich-db = {
         image = "ghcr.io/immich-app/postgres:16-vectorchord1.1.1-pgvector0.8.7@sha256:bc8140e716c7e3a0984f3f79b551ccf7fb223289890f66f9c3f4b0df24911775";
@@ -122,7 +133,8 @@ in {
         image = "ghcr.io/damongolding/immich-kiosk:0.44.2";
         inherit networks;
         ports = ["${cfg.hostIp}:${toString services.kiosk.port}:3000"];
-        volumes = ["${kioskConfig}:/config/config.yaml:ro"];
+        # A directory mount, because a file mount keeps the old file after a replace.
+        volumes = ["/run/immich-kiosk:/config:ro"];
         environmentFiles = [config.sops.secrets.homelab_immich_kiosk_env.path];
         environment = {
           LANG = "en_US";
@@ -140,6 +152,7 @@ in {
       docker-homelab-immich-kiosk = rec {
         wants = ["docker-homelab-immich-server.service"];
         after = wants;
+        serviceConfig.ExecStartPre = lib.mkBefore ["${lib.getExe kioskAlbum} render"];
       };
     };
   };
