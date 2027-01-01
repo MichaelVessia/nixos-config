@@ -1,0 +1,9 @@
+Package {
+    name: "laptop_watch"
+    entry: "laptop_watch.main"
+    caps: [.Clock, .Env, .Fs, .Process, .Scheduler, .Stdio]
+    ffi: Ffi {
+        symbols: ["AudioObject*", "getuid", "proc_pidpath"]
+        macos: Link { frameworks: ["CoreAudio"] }
+    }
+}

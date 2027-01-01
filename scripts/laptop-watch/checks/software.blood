@@ -1,0 +1,281 @@
+/// Software that is installed, running, or ready to start.
+namespace laptop_watch.checks
+
+/// Item name to detail, usually the path or command behind it.
+pub struct Found {
+    items: Map<str, str>
+}
+
+pub fn Found.new() -> Found {
+    Found { items: Map.new() }
+}
+
+pub fn Found.add(mut f: Found, name: str, detail: str = "") {
+    f.items.insert(name.clone(), detail.clone())
+}
+
+@derive(std.Json)
+pub struct Process {
+    path: str
+    /// CPU time used since the process started, in seconds.
+    cpu: f64
+    started: f64
+}
+
+pub extern service Kernel {
+    @target(os: "macos")
+    fn program_path(pid: i32, @ptr mut path: [u8], size: u32) -> i32 = "proc_pidpath"
+}
+
+/// The program behind a process that shows a title in place of its path.
+priv fn real_path(pid: str) -> Option<str> needs { Kernel } {
+    let number: Option<i64> = try std.num.parse_i64(pid)
+    let buffer: Vec<u8> = Vec.filled(4096, 0)
+    let length = Kernel.program_path((number ?? 0).to_i32(), mut buffer, 4096)
+    if length > 0 { .Some(std.text.from_utf8_lossy(buffer[0..length.to_u64()])) } else { .None }
+}
+
+pub fn now() -> f64 needs { std.sys.Clock } {
+    std.time.wall_ns().to_f64() / 1_000_000_000.0
+}
+
+pub fn processes() -> Map<str, Process> needs { Kernel, std.sys.Clock, std.sys.Process } fails { laptop_watch.host.Failure } {
+    let found: Map<str, Process> = Map.new()
+    let at = now()
+    for line in laptop_watch.host.run(["ps", "-Axo", "pid=,time=,etime=,comm="])?.lines() {
+        let parts = laptop_watch.text.words(line)
+        if parts.len() < 4 {
+            continue
+        }
+        // The path is the rest of the line, because it can contain spaces.
+        let from: u64 = 0
+        for i in 0..3 {
+            from = (laptop_watch.text.find(line, parts[i], from) ?? 0) + parts[i].len()
+        }
+        let shown = std.text.trim_start(line[from..line.len()])
+        let path = if shown.starts_with("/") { shown } else { real_path(parts[0]) ?? shown }
+        let process = try {
+            Process {
+                path,
+                cpu: laptop_watch.text.seconds(parts[1])?,
+                started: std.f64.round(at - laptop_watch.text.seconds(parts[2])?),
+            }
+        } catch {
+            std.Malformed { .. } => fail laptop_watch.host.Failure { message: "ps gave an unreadable time: $line" },
+        }
+        found.insert(parts[0].clone(), process)
+    }
+    found
+}
+
+pub fn programs(running: Map<str, Process>, home: str) -> Found needs { std.sys.Clock } {
+    let found = Found.new()
+    let at = now()
+    running.for_each { _, process =>
+        let path = process.path
+        // A login shell has a dash before its path.
+        let plain = std.text.trim_bytes(path) { b => b == '-' }
+        // Without a path, skip commands that only started in the last minute.
+        let brief = !path.starts_with("/") && at - process.started <= 60.0
+        if !laptop_watch.origin.is_apple(plain, home) && !brief {
+            // A process can replace its path with a title, such as "name: worker 3".
+            found.add(laptop_watch.text.program(path.split(":")[0], home), path)
+        }
+    }
+    found
+}
+
+pub fn listeners(running: Map<str, Process>, home: str) -> Found needs { std.sys.Process } fails { laptop_watch.host.Failure } {
+    let found = Found.new()
+    // Unlike lsof, netstat also shows root-owned listeners without sudo.
+    for line in laptop_watch.host.run(["netstat", "-anv", "-p", "tcp"])?.lines() {
+        let .Some(listener) = Listener.parse(line) else { continue }
+        let path = match running.get_view(listener.pid) {
+            .Some(process) => process.path.clone(),
+            .None => "pid ${listener.pid}",
+        }
+        found.add("${laptop_watch.text.program(path, home)} on ${listener.place()}", path)
+    }
+    found
+}
+
+@derive(Eq, Show)
+pub struct Listener {
+    address: str
+    port: u64
+    pid: str
+}
+
+pub fn Listener.parse(line: str) -> Option<Listener> {
+    let parts = laptop_watch.text.words(line)
+    if parts.len() < 6 || !parts[0].starts_with("tcp") {
+        return .None
+    }
+    let .Some(state) = laptop_watch.text.find(line, "LISTEN") else { return .None }
+    let local = parts[3].split(".")
+    let port: Option<u64> = try std.num.parse_u64(local[local.len() - 1])
+    let .Some(number) = port else { return .None }
+    let address = parts[3][0..parts[3].len() - local[local.len() - 1].len() - 1].clone()
+    // The process column is "name:pid", and the name can contain spaces.
+    let columns = line[state..line.len()].clone()
+    for part in laptop_watch.text.words(columns) {
+        let pieces = part.split(":")
+        let pid = pieces[pieces.len() - 1]
+        if pieces.len() > 1 && laptop_watch.text.all(pid, std.text.is_ascii_digit) {
+            return .Some(Listener { address, port: number, pid: pid.clone() })
+        }
+    }
+    .None
+}
+
+pub fn Listener.place(l: Listener) -> str {
+    let scope = if l.address == "127.0.0.1" || l.address == "::1" { "this Mac only" } else { "network" }
+    // macOS gives temporary ports out from 49152.
+    if l.port < 49152 { "${l.port} ($scope)" } else { "temporary port ($scope)" }
+}
+
+/// Services that launchd has loaded, and startup files that wait for the next login.
+pub fn startup_items(home: str, user: u32) -> Found needs { std.sys.Fs, std.sys.Process, std.tasks.Tasks } fails { laptop_watch.host.Failure } {
+    let found = Found.new()
+    // sfltool also lists login items, but it opens an administrator password dialog.
+    for domain in ["system", "gui/$user"] {
+        let output = laptop_watch.host.run(["launchctl", "print", domain.clone()])?
+        let .Some(services) = laptop_watch.text.between(output, "\n\tservices = {\n", "\n\t}") else {
+            fail laptop_watch.host.Failure { message: "launchctl listed no services for $domain" }
+        }
+        let labels: Vec<str> = []
+        for line in services.lines() {
+            let parts = laptop_watch.text.words(line)
+            if parts.try_pop() is .Some(label) && !label.starts_with("com.apple.") && !label.starts_with("application.") {
+                labels.push(label)
+            }
+        }
+        // launchctl ends with 113 when a service stops during the scan.
+        let outputs = std.tasks.par_map(labels) { label =>
+            try laptop_watch.host.run(["launchctl", "print", "$domain/$label"], 113)
+        }
+        for i in 0..labels.len() {
+            let service = outputs[i].clone()?
+            let command = laptop_watch.text.between(service, "\n\tprogram = ", "\n") ?? laptop_watch.text.between(service, "\n\tpath = ", "\n") ?? ""
+            found.add(laptop_watch.text.service_name(labels[i]), command)
+        }
+    }
+    for folder in ["/Library/LaunchDaemons", "/Library/LaunchAgents", "$home/Library/LaunchAgents"] {
+        let paths = laptop_watch.host.files(folder, ".plist")?
+        let plists = std.tasks.par_map(paths) { path => try laptop_watch.host.read_plist(path) }
+        for i in 0..paths.len() {
+            let item = plists[i].clone()?
+            let label = laptop_watch.json.text(item, "Label") ?? laptop_watch.text.without_suffix(laptop_watch.text.base(paths[i]), ".plist")
+            let arguments = laptop_watch.json.strings(laptop_watch.json.field(item, "ProgramArguments"))
+            found.add(label, laptop_watch.json.text(item, "Program") ?? std.text.join(arguments, " "))
+        }
+    }
+    found
+}
+
+pub fn app_paths(home: str) -> Vec<str> needs { std.sys.Fs } fails { laptop_watch.host.Failure } {
+    let found: Vec<str> = []
+    for root in ["/Applications", "$home/Applications"] {
+        for name in laptop_watch.host.list(root)? {
+            let path = "$root/$name"
+            if name.ends_with(".app") {
+                found.push(path)
+            } else if !name.starts_with(".") && laptop_watch.host.is_folder(path) {
+                for app in laptop_watch.host.files(path, ".app")? {
+                    found.push(app.clone())
+                }
+            }
+        }
+    }
+    found
+}
+
+pub fn apps(home: str) -> Found needs { std.sys.Fs } fails { laptop_watch.host.Failure } {
+    let found = Found.new()
+    for path in app_paths(home)? {
+        found.add(laptop_watch.text.program(path, home), path)
+    }
+    found
+}
+
+/// Folders with a given name. The walk skips folders that macOS protects.
+priv fn folders_named(root: str, wanted: str) -> Vec<str> needs { std.sys.Fs } {
+    let found: Vec<str> = []
+    let folders: Vec<(str, u64)> = [(root.clone(), 0)]
+    while folders.try_pop() is .Some(next) {
+        let (folder, depth) = next
+        let entries = std.sys.Fs.list(folder) catch { std.sys.IoError { .. } => [] }
+        for entry in entries {
+            let path = "$folder/${entry.name}"
+            if !(entry.kind is .Dir) {
+                continue
+            }
+            if entry.name == wanted {
+                found.push(path)
+            } else if depth < 3 {
+                folders.push((path, depth + 1))
+            }
+        }
+    }
+    found
+}
+
+pub fn extensions(home: str) -> Found needs { std.sys.Fs, std.sys.Process } fails { laptop_watch.host.Failure } {
+    let found = Found.new()
+    let support = "$home/Library/Application Support"
+    for line in laptop_watch.host.run(["systemextensionsctl", "list"])?.lines() {
+        let parts = laptop_watch.text.words(line)
+        for i in 0..parts.len() {
+            let is_team = parts[i].len() == 10 && laptop_watch.text.all(parts[i], is_team_character)
+            if is_team && i + 2 < parts.len() && parts[i + 2].starts_with("(") {
+                let states = line.split("[")
+                let state = states[states.len() - 1].split("]")[0].clone()
+                found.add("system extension ${parts[i + 1]}", "team ${parts[i]}, $state")
+                break
+            }
+        }
+    }
+    for folder in folders_named(support, "NativeMessagingHosts") {
+        let browser = laptop_watch.text.parent(folder)
+        let browser_name = std.text.strip_prefix(browser, "$support/") ?? browser
+        for path in laptop_watch.host.files(folder, ".json")? {
+            found.add("browser bridge ${laptop_watch.text.without_suffix(laptop_watch.text.base(path), ".json")} in $browser_name", path)
+        }
+    }
+    for folder in folders_named(support, "Extensions") {
+        // The path is browser, profile, "Extensions", extension, version.
+        let browser = laptop_watch.text.parent(laptop_watch.text.parent(folder))
+        let browser_name = std.text.strip_prefix(browser, "$support/") ?? browser
+        for extension in laptop_watch.host.files(folder, "")? {
+            if !laptop_watch.host.is_folder(extension) {
+                continue
+            }
+            for version in laptop_watch.host.files(extension, "")? {
+                let manifest = "$version/manifest.json"
+                if laptop_watch.host.exists(manifest) {
+                    let name = laptop_watch.json.text(laptop_watch.host.read_json(manifest)?, "name") ?? "?"
+                    found.add("browser extension ${laptop_watch.text.base(extension)} in $browser_name", name)
+                }
+            }
+        }
+    }
+    found
+}
+
+priv fn is_team_character(b: u8) -> bool {
+    std.text.is_ascii_upper(b) || std.text.is_ascii_digit(b)
+}
+
+pub fn managed() -> Found needs { std.sys.Fs, std.sys.Process } fails { laptop_watch.host.Failure } {
+    let found = Found.new()
+    for name in laptop_watch.host.run(["pkgutil", "--pkgs"])?.lines() {
+        if !name.is_empty() && !name.starts_with("com.apple.") {
+            found.add("package $name")
+        }
+    }
+    for path in laptop_watch.host.all_files("/Library/Managed Preferences", ".plist")? {
+        let name = laptop_watch.text.without_suffix(laptop_watch.text.base(path), ".plist")
+        found.add("managed setting $name (version ${laptop_watch.host.fingerprint(path)?})", path)
+    }
+    found
+}

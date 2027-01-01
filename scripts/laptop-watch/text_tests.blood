@@ -1,0 +1,33 @@
+namespace laptop_watch.text
+
+test "a program keeps its name across versions and helpers" {
+    let home = "/Users/me"
+    assert program("/Applications/Example.app/Contents/Helpers/x", home) == "/Applications/Example.app"
+    assert program("/nix/store/0123456789abcdfghijklmnpqrsvwxyz-bun-1.4.4/bin/bun", home) == "nix:bun-*/bin/bun"
+    assert program("/Users/me/.local/tool-2.10.3/run", home) == "~/.local/tool-*/run"
+    assert program("/Library/SystemExtensions/0A1B2C3D-0000-1111-2222-333344445555/io.x.systemextension/a", home) == "/Library/SystemExtensions/*/io.x.systemextension/a"
+    assert program("/opt/my.apps/run3", home) == "/opt/my.apps/run3"
+}
+
+test "a service loses only its unique suffix" {
+    assert service_name("com.x.agent.0A1B2C3D-0000-1111-2222-333344445555") == "com.x.agent"
+    assert service_name("com.x.agent-0x1f2e") == "com.x.agent"
+    assert service_name("com.x.agent") == "com.x.agent"
+}
+
+test "an asset loses its content hash" {
+    assert asset_name("assets/c00a1b2c3-AbCd_123.wasm") == "assets/*.wasm"
+    assert asset_name("assets/worker-B3x_9Qa1.bin") == "assets/worker-*.bin"
+    assert asset_name("resources/payload.bin") == "resources/payload.bin"
+    assert asset_name("bin/my-launcher") == "bin/my-launcher"
+}
+
+test "a URL gives only its host" {
+    assert url_host("https://user:secret@Proxy.example:8443/v1?key=secret") == .Some("proxy.example:8443")
+    assert url_host("secret") == .None
+}
+
+test "ps times become seconds" {
+    assert seconds("0:12.50")? == 12.5
+    assert seconds("2-03:04:05")? == 183845.0
+}

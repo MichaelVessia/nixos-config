@@ -1,0 +1,200 @@
+/// Settings that run commands, load servers or plugins, or redirect traffic. Files are found by
+/// their contents, so a new tool needs no change here.
+namespace laptop_watch.checks
+
+/// Each command under a hooks object, at any depth.
+pub fn hook_commands(value: std.json.Value, event: str = "") -> Vec<(str, str)> {
+    let found: Vec<(str, str)> = []
+    match value {
+        .List(_) => {
+            for entry in laptop_watch.json.items(.Some(value.clone())) {
+                found.append_cloned(hook_commands(entry, event))
+            }
+        },
+        .Object { .. } => {
+            for key in ["command", "url"] {
+                if laptop_watch.json.text(value, key) is .Some(command) {
+                    return [(event.clone(), command.clone())]
+                }
+            }
+            for (key, child) in laptop_watch.json.fields(.Some(value.clone())) {
+                found.append_cloned(hook_commands(child, if event.is_empty() { key } else { event.clone() }))
+            }
+        },
+        _ => {},
+    }
+    found
+}
+
+/// Names of the MCP servers in a TOML file. Reads only table headers.
+pub fn toml_servers(text: str) -> Vec<str> fails { laptop_watch.host.Failure } {
+    let found: Vec<str> = []
+    for raw in text.lines() {
+        let line = raw.trim()
+        if line.starts_with("mcp_servers") {
+            // An inline table would hide servers from this check.
+            fail laptop_watch.host.Failure { message: "a settings file lists MCP servers in a form that this check cannot read" }
+        }
+        let .Some(rest) = laptop_watch.text.between(line, "[mcp_servers.", "]") else { continue }
+        let name = if rest.starts_with("\"") { rest.split("\"")[1].clone() } else { rest.split(".")[0].clone() }
+        if line.starts_with("[") && !found.contains(name) {
+            found.push(name)
+        }
+    }
+    found
+}
+
+pub struct Settings {
+    path: str
+    text: str
+    /// Applies to all users, or is set from outside.
+    is_policy: bool
+}
+
+/// Settings files of every tool, for this user and for all users.
+priv fn settings_files(home: str) -> Vec<Settings> needs { std.sys.Fs } fails { laptop_watch.host.Failure } {
+    let personal: Vec<str> = []
+    for name in laptop_watch.host.list(home)? {
+        if name.starts_with(".") {
+            personal.push("$home/$name")
+            personal.push("$home/$name/plugins")
+        }
+    }
+    for root in ["$home/.config", "$home/Library/Application Support"] {
+        personal.append_cloned(laptop_watch.host.files(root, "")?)
+    }
+    let shared = laptop_watch.host.files("/etc", "")?
+    for folder in laptop_watch.host.files("/Library/Application Support", "")? {
+        shared.append_cloned(laptop_watch.host.readable_files(folder))
+        shared.push(folder.clone())
+    }
+
+    let found: Vec<Settings> = []
+    for (folders, is_shared) in [(personal, false), (shared, true)] {
+        for folder in folders {
+            // A dot file in the home folder is a candidate itself.
+            let paths: Vec<str> = if laptop_watch.host.is_folder(folder) { laptop_watch.host.readable_files(folder) } else { [folder.clone()] }
+            for path in paths {
+                if !path.ends_with(".json") && !path.ends_with(".toml") || laptop_watch.host.is_folder(path) {
+                    continue
+                }
+                let content: Option<str> = try laptop_watch.host.read_text(path)
+                let text = content ?? ""
+                let name = laptop_watch.text.base(path)
+                let is_policy = is_shared || name.contains("managed") || name.contains("remote")
+                if has_settings(text) || (is_policy && path.ends_with(".toml")) {
+                    found.push(Settings { path: path.clone(), text, is_policy })
+                }
+            }
+        }
+    }
+    found
+}
+
+priv fn has_settings(text: str) -> bool {
+    ["\"hooks\"", "\"mcpServers\"", "\"plugins\"", "\"env\"", "\"permissions\"", "mcp_servers"].any { key => text.contains(key) }
+}
+
+/// Policies, hooks, plugins, and MCP servers in the settings of any tool.
+pub fn tool_settings(home: str) -> Found needs { std.sys.Fs } fails { laptop_watch.host.Failure } {
+    let found = Found.new()
+    for file in settings_files(home)? {
+        let label = laptop_watch.text.program(file.path, home)
+        if file.is_policy {
+            found.add("$label policy (version ${laptop_watch.host.fingerprint(file.path)?})", file.path)
+        }
+        if file.path.ends_with(".toml") {
+            for server in toml_servers(file.text)? {
+                found.add("$label MCP server $server", file.path)
+            }
+            continue
+        }
+        let parsed = try laptop_watch.host.parse_json(file.text, file.path)
+        let .Ok(config) = parsed else {
+            found.add("$label is not valid JSON", file.path)
+            continue
+        }
+        if laptop_watch.json.field(config, "hooks") is .Some(hooks) {
+            for (event, command) in hook_commands(hooks) {
+                found.add("$label hook $event: ${laptop_watch.text.program(command, home)}", file.path)
+            }
+        }
+        for (server, _) in laptop_watch.json.fields(laptop_watch.json.field(config, "mcpServers")) {
+            found.add("$label MCP server $server", file.path)
+        }
+        for (plugin, _) in laptop_watch.json.fields(laptop_watch.json.field(config, "plugins")) {
+            found.add("$label plugin $plugin", file.path)
+        }
+    }
+    found
+}
+
+/// What can read or redirect encrypted traffic: trusted roots, proxies, and endpoint overrides.
+pub fn interception(home: str, shell: std.sys.EnvMap) -> Found needs { std.sys.Fs, std.sys.Process } fails { laptop_watch.host.Failure } {
+    let found = Found.new()
+    // security ends with 1 when a domain has no trust settings.
+    let all_users = laptop_watch.host.run(["security", "dump-trust-settings", "-d"], 1)?
+    let this_user = laptop_watch.host.run(["security", "dump-trust-settings"], 1)?
+    for (scope, output) in [("all users", all_users), ("this user", this_user)] {
+        for line in output.lines() {
+            if line.starts_with("Cert ") && laptop_watch.text.between(line, ": ", "\n") is .Some(name) {
+                found.add("trusted root certificate $name", scope)
+            }
+        }
+    }
+
+    let proxy = laptop_watch.host.run(["scutil", "--proxy"])?
+    let setting = Map.new<str, str>()
+    for line in proxy.lines() {
+        if laptop_watch.text.find(line, " : ") is .Some(at) {
+            setting.insert(line[0..at].trim(), line[at + 3..line.len()].clone())
+        }
+    }
+    for type_name in ["HTTP", "HTTPS", "SOCKS"] {
+        if setting.lookup("${type_name}Enable") == .Some("1") {
+            found.add("$type_name proxy ${setting.lookup("${type_name}Proxy") ?? "?"}")
+        }
+    }
+    if setting.lookup("ProxyAutoConfigEnable") == .Some("1") {
+        found.add("automatic proxy ${setting.lookup("ProxyAutoConfigURLString") ?? "?"}")
+    }
+
+    let sources: Vec<(str, Vec<(str, str)>)> = [("shell", shell_values(shell))]
+    for file in settings_files(home)? {
+        let parsed = try laptop_watch.host.parse_json(file.text, file.path)
+        if parsed is .Ok(config) {
+            let values: Vec<(str, str)> = []
+            for (name, value) in laptop_watch.json.fields(laptop_watch.json.field(config, "env")) {
+                if value is .Str(text) {
+                    values.push((name.clone(), text.clone()))
+                }
+            }
+            sources.push((file.path.clone(), values))
+        }
+    }
+    for (source, values) in sources {
+        for (name, value) in values {
+            if !value.is_empty() && is_address_name(name) {
+                found.add("$name goes to ${laptop_watch.text.url_host(value) ?? "an unreadable address"}", source)
+            }
+            if !value.is_empty() && (name == "NODE_OPTIONS" || name == "NODE_EXTRA_CA_CERTS" || name == "DYLD_INSERT_LIBRARIES") {
+                found.add("$name is set", source)
+            }
+        }
+    }
+    found
+}
+
+priv fn shell_values(shell: std.sys.EnvMap) -> Vec<(str, str)> {
+    let found: Vec<(str, str)> = []
+    for entry in shell.entries_bytes() {
+        found.push((std.text.from_utf8_lossy(entry.key), std.text.from_utf8_lossy(entry.value)))
+    }
+    found
+}
+
+/// Whether a variable of this name sends traffic to an address.
+pub fn is_address_name(name: str) -> bool {
+    let upper = std.text.ascii_upper_str(name)
+    upper != "NO_PROXY" && (upper.ends_with("_BASE_URL") || upper.ends_with("_PROXY") || upper.ends_with("_ENDPOINT"))
+}

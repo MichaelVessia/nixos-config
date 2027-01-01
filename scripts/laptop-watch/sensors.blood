@@ -1,0 +1,200 @@
+/// What used the microphone, camera, screen, or keyboard.
+namespace laptop_watch.sensors
+
+@repr(transparent) @derive(Copy)
+pub struct Object {
+    priv id: u32
+}
+
+@repr(C) @derive(Copy)
+pub struct Address {
+    priv selector: u32
+    priv scope: u32
+    priv element: u32
+}
+
+priv const SYSTEM: Object = Object { id: 1 }
+/// kAudioHardwarePropertyProcessObjectList ('prs#'), global scope ('glob').
+priv const PROCESSES: Address = Address { selector: 0x70727323, scope: 0x676c6f62, element: 0 }
+/// kAudioProcessPropertyIsRunningInput ('piri').
+priv const INPUT_RUNNING: Address = Address { selector: 0x70697269, scope: 0x676c6f62, element: 0 }
+/// kAudioProcessPropertyPID ('ppid').
+priv const PROCESS_ID: Address = Address { selector: 0x70706964, scope: 0x676c6f62, element: 0 }
+
+pub extern service CoreAudio {
+    @target(os: "macos")
+    fn size(object: Object, address: Address, qualifier_size: u32, @ptr qualifier: Option<[u8]>, @ptr mut size: [u32]) -> i32 = "AudioObjectGetPropertyDataSize"
+    @target(os: "macos")
+    fn data(object: Object, address: Address, qualifier_size: u32, @ptr qualifier: Option<[u8]>, @ptr mut size: [u32], @ptr mut data: [u32]) -> i32 = "AudioObjectGetPropertyData"
+}
+
+priv fn number(object: Object, address: Address) -> Option<u32> needs { CoreAudio } {
+    let size: [u32; 1] = [4]
+    let value: [u32; 1] = [0]
+    if CoreAudio.data(object, address, 0, .None, mut size, mut value) == 0 { .Some(value[0]) } else { .None }
+}
+
+/// Programs that have audio input open at this moment.
+pub fn microphone_now(running: Map<str, laptop_watch.checks.Process>, home: str) -> Vec<str> needs { CoreAudio } fails { laptop_watch.host.Failure } {
+    let size: [u32; 1] = [0]
+    if CoreAudio.size(SYSTEM, PROCESSES, 0, .None, mut size) != 0 || size[0] == 0 {
+        fail laptop_watch.host.Failure { message: "CoreAudio did not list its processes" }
+    }
+    let ids: Vec<u32> = Vec.filled((size[0] / 4).to_u64(), 0)
+    if CoreAudio.data(SYSTEM, PROCESSES, 0, .None, mut size, mut ids) != 0 {
+        fail laptop_watch.host.Failure { message: "CoreAudio did not list its processes" }
+    }
+    let active: Vec<str> = []
+    // A process can go away between the two calls, so trust the count of the second.
+    for id in ids[0..(size[0] / 4).to_u64()] {
+        if (number(Object { id }, INPUT_RUNNING) ?? 0) == 0 {
+            continue
+        }
+        let pid = "${number(Object { id }, PROCESS_ID) ?? 0}"
+        let path = match running.get_view(pid) {
+            .Some(process) => process.path.clone(),
+            .None => "pid $pid",
+        }
+        active.push(laptop_watch.text.program(path, home))
+    }
+    active.sort()
+    active.dedup()
+    active
+}
+
+pub struct Event {
+    time: str
+    message: str
+}
+
+priv fn system_log(hours: u64, predicate: str) -> Vec<Event> needs { std.sys.Process } fails { laptop_watch.host.Failure } {
+    let output = laptop_watch.host.run(["/usr/bin/log", "show", "--last", "${hours}h", "--style", "ndjson", "--predicate", predicate.clone()], 0, 60)?
+    let events: Vec<Event> = []
+    for line in output.lines() {
+        if line.is_empty() {
+            continue
+        }
+        let entry = laptop_watch.host.parse_json(line, "log")?
+        if laptop_watch.json.text(entry, "eventMessage") is .Some(message) && !message.is_empty() {
+            events.push(Event { time: laptop_watch.json.text(entry, "timestamp") ?? "", message })
+        }
+    }
+    events
+}
+
+/// Seconds since 1970 for a log time, such as `2027-01-01 09:30:00.123456-0500`.
+pub fn log_seconds(time: str) -> f64 fails { laptop_watch.host.Failure } {
+    let text = time.replace(" ", "T")
+    if text.len() > 5 {
+        text = "${text[0..text.len() - 2]}:${text[text.len() - 2..text.len()]}"
+    }
+    let stamp = std.time.parse_rfc3339(text) catch {
+        std.Malformed { .. } => fail laptop_watch.host.Failure { message: "the log gave an unreadable time: $time" }
+    }
+    stamp.ns.to_f64() / 1_000_000_000.0
+}
+
+/// Seconds that each app used each sensor, from the menu bar indicator log. Keys look like `mic:app`.
+pub fn sensor_seconds(events: Vec<Event>, now: f64) -> Map<str, f64> fails { laptop_watch.host.Failure } {
+    let used: Map<str, f64> = Map.new()
+    let active: Vec<str> = []
+    let since: f64 = 0.0
+    for event in events {
+        let at = log_seconds(event.time)?
+        for use_key in active {
+            used.insert(use_key.clone(), (used.lookup(use_key) ?? 0.0) + at - since)
+        }
+        since = at
+        active.clear()
+        for part in event.message.split("\"") {
+            let is_sensor = part.starts_with("mic:") || part.starts_with("cam:") || part.starts_with("scr:")
+            if is_sensor && part.len() > 4 && !active.contains(part) {
+                active.push(part.clone())
+            }
+        }
+    }
+    for use_key in active {
+        used.insert(use_key.clone(), (used.lookup(use_key) ?? 0.0) + now - since)
+    }
+    used
+}
+
+pub fn sensor_use(hours: u64) -> Map<str, str> needs { std.sys.Clock, std.sys.Process } fails { laptop_watch.host.Failure } {
+    let events = system_log(hours, "process == \"ControlCenter\" AND eventMessage BEGINSWITH \"Active activity attributions\"")?
+    let used = sensor_seconds(events, laptop_watch.checks.now())?
+    let report: Map<str, str> = Map.new()
+    for (key, total) in by_size(used) {
+        let sensor = match key[0..3].clone() {
+            "mic" => "microphone",
+            "cam" => "camera",
+            _ => "screen",
+        }
+        report.insert("$sensor: ${key[4..key.len()]}", "${std.text.fmt_f64_fixed(total / 60.0, 1)} minutes")
+    }
+    report
+}
+
+/// Largest first.
+pub fn by_size(values: Map<str, f64>) -> Vec<(str, f64)> {
+    let entries = values.entries()
+    entries.sort_by { a, b =>
+        if a.1 > b.1 { .Less } else if a.1 < b.1 { .Greater } else { .Equal }
+    }
+    entries
+}
+
+priv fn privacy_service(name: str) -> Option<str> {
+    match name {
+        "kTCCServiceMicrophone" => .Some("microphone"),
+        "kTCCServiceCamera" => .Some("camera"),
+        "kTCCServiceScreenCapture" => .Some("screen"),
+        "kTCCServiceListenEvent" => .Some("keyboard"),
+        _ => .None,
+    }
+}
+
+/// Count permission checks by service, program, and answer.
+pub fn count_checks(events: Vec<Event>, home: str) -> Map<str, f64> {
+    let services: Map<str, str> = Map.new()
+    let clients: Map<str, str> = Map.new()
+    let counts: Map<str, f64> = Map.new()
+    for event in events {
+        let message = event.message
+        let .Some(rest) = laptop_watch.text.between(message, "msgID=", "\n") else { continue }
+        let request = rest[0..std.text.skip_bytes(rest, 0) { b => std.text.is_ascii_digit(b) || b == '.' }].clone()
+        if laptop_watch.text.between(message, "service=kTCC", "\n") is .Some(tail) {
+            let name = "kTCC${tail[0..std.text.skip_bytes(tail, 0, laptop_watch.text.is_word)]}"
+            match privacy_service(name) {
+                .Some(service) => services.insert(request, service),
+                .None => {
+                    let _ = services.remove(request)
+                },
+            }
+        } else if message.starts_with("AUTHREQ_ATTRIBUTION") {
+            // The responsible app owns the request. The accessing process is next best.
+            for role in ["responsible", "accessing", "requesting"] {
+                let process = laptop_watch.text.between(message, "$role={TCCDProcess: ", "}") ?? ""
+                if laptop_watch.text.between(process, "binary_path=", "}") is .Some(path) {
+                    clients.insert(request.clone(), path)
+                    break
+                }
+            }
+        } else if services.lookup(request) is .Some(service) && clients.lookup(request) is .Some(client) {
+            if !laptop_watch.origin.is_apple(client, home) {
+                let answer = if message.contains("authValue=2") { "allowed" } else { "not allowed" }
+                let key = "$service: ${laptop_watch.text.program(client, home)} ($answer)"
+                counts.insert(key.clone(), (counts.lookup(key) ?? 0.0) + 1.0)
+            }
+        }
+    }
+    counts
+}
+
+pub fn privacy_checks(hours: u64, home: str) -> Map<str, u64> needs { std.sys.Process } fails { laptop_watch.host.Failure } {
+    let events = system_log(hours, "process == \"tccd\" AND (eventMessage BEGINSWITH \"AUTHREQ_CTX\" OR eventMessage BEGINSWITH \"AUTHREQ_ATTRIBUTION\" OR eventMessage BEGINSWITH \"AUTHREQ_RESULT\")")?
+    let report: Map<str, u64> = Map.new()
+    for (key, count) in by_size(count_checks(events, home)) {
+        report.insert(key.clone(), count.to_u64())
+    }
+    report
+}

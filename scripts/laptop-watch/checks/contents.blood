@@ -1,0 +1,167 @@
+/// Helpers, named services, opaque files, and device checks inside apps and running programs.
+namespace laptop_watch.checks
+
+/// System interfaces that identify a device, inspect its security, or watch input.
+priv const DEVICE_CHECK_TERMS: [str; 7] = [
+    "IOPlatformUUID", "IOPlatformSerialNumber", "DCAppAttestService", "DCDevice", "CGEventTapCreate", "fdesetup", "csrutil",
+]
+priv const HELPER_FOLDERS: [str; 8] = [
+    "Helpers", "MacOS", "Library/LoginItems", "Library/LaunchAgents", "Library/LaunchDaemons", "Library/SystemExtensions",
+    "PlugIns", "XPCServices",
+]
+/// Endings of files that are readable code, text, or media.
+priv const ORDINARY: str = " js cjs mjs jsc ts cts mts json css html md map txt svg png webp jpg jpeg gif ico icns woff woff2 ttf otf mp3 wav yml yaml patch h c cc gyp gypi license "
+priv const CHUNK: u64 = 16 << 20
+/// Chunks overlap, so that a match cannot fall between two of them.
+priv const OVERLAP: u64 = 128
+
+pub fn is_opaque(file: str) -> bool {
+    let name = std.text.ascii_lower_str(laptop_watch.text.base(file))
+    let extension = std.path.extension(name) ?? ""
+    for start in ["license", "licence", "notice", "readme"] {
+        if name.starts_with(start) {
+            return false
+        }
+    }
+    let ending = std.text.strip_prefix(extension, ".") ?? extension
+    !file.contains("node_modules/") && (ending.is_empty() || !ORDINARY.contains(" $ending "))
+}
+
+/// Paths in the header of an Electron archive.
+pub fn asar_files(header: std.json.Value, prefix: str = "") -> Vec<str> {
+    let found: Vec<str> = []
+    for (name, child) in laptop_watch.json.fields(laptop_watch.json.field(header, "files")) {
+        if laptop_watch.json.field(child, "files").is_some() {
+            found.append_cloned(asar_files(child, "$prefix$name/"))
+        } else {
+            found.push("$prefix$name")
+        }
+    }
+    found
+}
+
+priv fn asar_header(path: str) -> std.json.Value needs { std.sys.Fs } fails { laptop_watch.host.Failure } {
+    let text = try {
+        let file = std.sys.Fs.open(path, .Read)?
+        defer std.sys.Fs.close_quiet(move file)
+        // The fourth number is the length of the JSON that follows.
+        let sizes = std.sys.Fs.read_exact_at(file, 0, 16)?
+        let length = sizes[12].to_u64() | (sizes[13].to_u64() << 8) | (sizes[14].to_u64() << 16) | (sizes[15].to_u64() << 24)
+        std.text.from_utf8_lossy(std.sys.Fs.read_exact_at(file, 16, length)?)
+    } catch {
+        e => fail laptop_watch.host.Failure { message: "$e" },
+    }
+    laptop_watch.host.parse_json(text, path)?
+}
+
+/// Note the device checks and service names in one part of a program.
+pub fn read_part(mut found: Found, part: [u8], label: str, path: str) {
+    for term in DEVICE_CHECK_TERMS {
+        if std.bytes.find(part, 0, part.len(), term) < part.len() {
+            found.add("$label code mentions $term", path)
+        }
+    }
+    let marker = "serviceName:\""
+    let at: u64 = 0
+    while true {
+        let start = std.bytes.find(part, at, part.len(), marker)
+        if start == part.len() {
+            break
+        }
+        at = start + marker.len()
+        let end = std.bytes.find_byte(part, at, part.len(), '"')
+        if end < part.len() && end > at && end - at <= 60 {
+            found.add("$label service \"${std.text.from_utf8_lossy(part[at..end])}\"", path)
+        }
+    }
+}
+
+priv fn read_code(mut found: Found, label: str, path: str) needs { std.sys.Fs } fails { laptop_watch.host.Failure } {
+    try {
+        let file = std.sys.Fs.open(path, .Read)?
+        defer std.sys.Fs.close_quiet(move file)
+        // An archive can exceed 400 MB, so read it in chunks.
+        let size = std.sys.Fs.size(file)?
+        let chunk = std.bytes.Bytes.with_capacity(CHUNK)
+        let at: u64 = 0
+        while at < size {
+            chunk.clear()
+            let _ = std.sys.Fs.read_at(file, at, CHUNK, mut chunk)?
+            if chunk.is_empty() {
+                break
+            }
+            read_part(mut found, chunk, label, path)
+            at += if chunk.len() > OVERLAP && at + chunk.len() < size { chunk.len() - OVERLAP } else { chunk.len() }
+        }
+    } catch {
+        e => fail laptop_watch.host.Failure { message: "$e" },
+    }
+}
+
+priv fn one_app(app: str) -> Found needs { std.sys.Fs } fails { laptop_watch.host.Failure } {
+    let found = Found.new()
+    let label = laptop_watch.text.without_suffix(laptop_watch.text.base(app), ".app")
+    let contents = "$app/Contents"
+    for folder in HELPER_FOLDERS {
+        for name in laptop_watch.host.list("$contents/$folder")? {
+            found.add("$label helper $folder/$name", "$contents/$folder/$name")
+        }
+    }
+    for archive in laptop_watch.host.files("$contents/Resources", ".asar")? {
+        for file in asar_files(asar_header(archive)?) {
+            if is_opaque(file) {
+                found.add("$label opaque file ${laptop_watch.text.asset_name(file)}", archive)
+            }
+        }
+        read_code(mut found, label, archive)?
+    }
+    for binary in laptop_watch.host.files("$contents/MacOS", "")? {
+        if !laptop_watch.host.is_folder(binary) {
+            read_code(mut found, label, binary)?
+        }
+    }
+    found
+}
+
+pub fn app_contents(home: str) -> Found needs { std.sys.Fs, std.tasks.Tasks } fails { laptop_watch.host.Failure } {
+    let paths = app_paths(home)?
+    let results = std.tasks.par_map(paths) { path => try one_app(path) }
+    let found: Vec<Found> = []
+    for result in results {
+        found.push(result.clone()?)
+    }
+    merge(found)
+}
+
+/// Code of running programs that are not part of an app or macOS. This program contains every term
+/// that it looks for, so it skips itself.
+pub fn program_contents(running: Map<str, Process>, home: str, own_path: str) -> Found needs { std.sys.Fs, std.tasks.Tasks } {
+    let paths: Vec<str> = []
+    for process in running.values_view() {
+        let path = process.path
+        let is_separate = path.starts_with("/") && !laptop_watch.origin.is_apple(path, home) && laptop_watch.text.app_of(path).is_none()
+        if is_separate && path != own_path && laptop_watch.host.exists(path) && !paths.contains(path) {
+            paths.push(path.clone())
+        }
+    }
+    merge(std.tasks.par_map(paths) { path => one_program(path, home) })
+}
+
+priv fn one_program(path: str, home: str) -> Found needs { std.sys.Fs } {
+    let found = Found.new()
+    let label = laptop_watch.text.program(path, home)
+    let result = try read_code(mut found, label, path)
+    if result.is_err() {
+        // Only root can read some programs. Say so, because their code stays unknown.
+        found.add("$label cannot be read", path)
+    }
+    found
+}
+
+priv fn merge(parts: Vec<Found>) -> Found {
+    let found = Found.new()
+    for part in parts {
+        part.items.for_each { name, detail => found.add(name, detail) }
+    }
+    found
+}

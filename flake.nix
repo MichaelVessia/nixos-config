@@ -120,6 +120,11 @@
         };
     });
 
+    # The daily scan on flomac runs this with `nix run`, so it needs no activation.
+    packages.aarch64-darwin.laptop-watch = nixpkgs.legacyPackages.aarch64-darwin.callPackage ./scripts/laptop-watch {
+      inherit (inputs.hemoglowbin.packages.aarch64-darwin) blood;
+    };
+
     nixosConfigurations = {
       framework13 = let
         username = "michaelvessia";

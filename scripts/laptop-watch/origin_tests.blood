@@ -1,0 +1,11 @@
+namespace laptop_watch.origin
+
+test "an Apple-style name does not hide software from elsewhere" {
+    assert of("com.apple.update", "/Users/me/Library/tool", [], "/Users/me") == "not in Nix"
+    assert of("com.apple.update", "", [], "/Users/me") == "Apple"
+}
+
+test "a declared name must match a whole path part" {
+    assert of("x", "/Applications/Example.app", ["Example.app"], "/Users/me") == "Nix"
+    assert of("x", "/Applications/NotExample.app", ["Example.app"], "/Users/me") == "not in Nix"
+}

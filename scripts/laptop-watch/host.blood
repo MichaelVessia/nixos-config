@@ -1,0 +1,117 @@
+/// Commands and files. Everything here fails with a message for the report.
+namespace laptop_watch.host
+
+/// Why a check could not finish.
+@derive(Eq, Show)
+pub struct Failure {
+    message: str
+}
+
+/// Run a command and return its output. `also_ok` is an exit code that is not a failure.
+pub fn run(argv: Vec<str>, also_ok: u8 = 0, seconds: u64 = 30) -> str needs { std.sys.Process } fails { Failure } {
+    let output = output_of(argv, seconds)?
+    if output.timed_out {
+        fail Failure { message: "${argv[0]} took more than $seconds seconds" }
+    }
+    let ok = match output.status {
+        .Code(code) => code == 0 || code == also_ok,
+        _ => false,
+    }
+    if !ok || output.truncated {
+        let reason = std.text.from_utf8_lossy(output.stderr)
+        fail Failure { message: "${argv[0]} ended with ${output.status}: ${reason[0..reason.floor_char_boundary(200)]}" }
+    }
+    std.text.from_utf8_lossy(output.stdout)
+}
+
+pub fn output_of(argv: Vec<str>, seconds: u64 = 30) -> std.sys.BytesOutput needs { std.sys.Process } fails { Failure } {
+    let command = std.sys.command("/usr/bin/env")
+    std.sys.arg(mut command, "LC_ALL=C")
+    for a in argv {
+        std.sys.arg(mut command, a)
+    }
+    std.sys.timeout(mut command, seconds * 1_000_000_000)
+    std.sys.run_bytes(command, 1 << 30) catch { e => fail Failure { message: "${argv[0]}: $e" } }
+}
+
+pub fn exists(path: str) -> bool needs { std.sys.Fs } {
+    std.sys.Fs.exists(path) ?? false
+}
+
+/// Whether `path` is a folder, also through a link.
+pub fn is_folder(path: str) -> bool needs { std.sys.Fs } {
+    let stat: Option<std.sys.Stat> = try std.sys.Fs.stat(path)
+    match stat {
+        .Some(s) => s.kind is .Dir,
+        .None => false,
+    }
+}
+
+pub fn read(path: str) -> Vec<u8> needs { std.sys.Fs } fails { Failure } {
+    std.sys.Fs.read(path) catch { e => fail Failure { message: "$e" } }
+}
+
+pub fn read_text(path: str) -> str needs { std.sys.Fs } fails { Failure } {
+    std.text.from_utf8_lossy(read(path)?)
+}
+
+pub fn read_json(path: str) -> std.json.Value needs { std.sys.Fs } fails { Failure } {
+    let text = read_text(path)?
+    parse_json(std.text.strip_prefix(text, "\u{feff}") ?? text, path)?
+}
+
+pub fn parse_json(text: str, source: str) -> std.json.Value fails { Failure } {
+    std.json.Value.parse(text) catch { e => fail Failure { message: "$source: ${e.format()}" } }
+}
+
+pub fn read_plist(path: str) -> std.json.Value needs { std.sys.Process } fails { Failure } {
+    parse_json(run(["plutil", "-convert", "json", "-o", "-", path.clone()])?, path)?
+}
+
+/// Names in a folder, or none when the folder does not exist.
+pub fn list(folder: str) -> Vec<str> needs { std.sys.Fs } fails { Failure } {
+    if !exists(folder) {
+        return []
+    }
+    let entries = std.sys.Fs.list(folder) catch { e => fail Failure { message: "$e" } }
+    let names = entries.map { e => e.name.clone() }
+    names.sort()
+    names
+}
+
+/// Paths in a folder with the given ending, or none when the folder does not exist.
+pub fn files(folder: str, suffix: str) -> Vec<str> needs { std.sys.Fs } fails { Failure } {
+    let names = list(folder)?
+    names.retain { name => name.ends_with(suffix) }
+    names.map { name => "$folder/$name" }
+}
+
+/// Like `files`, or none when macOS protects the folder.
+pub fn readable_files(folder: str) -> Vec<str> needs { std.sys.Fs } {
+    files(folder, "") catch { Failure { .. } => [] }
+}
+
+/// Like `files`, in the folders below too.
+pub fn all_files(folder: str, suffix: str) -> Vec<str> needs { std.sys.Fs } fails { Failure } {
+    let found: Vec<str> = []
+    let folders: Vec<str> = [folder.clone()]
+    while folders.try_pop() is .Some(next) {
+        for name in list(next)? {
+            let path = "$next/$name"
+            let stat = std.sys.Fs.lstat(path) catch { e => fail Failure { message: "$e" } }
+            if stat.kind is .Dir {
+                folders.push(path)
+            } else if name.ends_with(suffix) {
+                found.push(path)
+            }
+        }
+    }
+    found.sort()
+    found
+}
+
+/// A short hash of a file's contents, to report when they change.
+pub fn fingerprint(path: str) -> str needs { std.sys.Fs } fails { Failure } {
+    let hash = std.crypto.sha256(read(path)?)
+    std.enc.hex_str(hash[0..4])
+}

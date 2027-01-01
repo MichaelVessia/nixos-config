@@ -1,0 +1,179 @@
+/// Pure text helpers: scanning command output, and names that stay the same across versions.
+namespace laptop_watch.text
+
+pub fn find(s: str, needle: str, from: u64 = 0) -> Option<u64> {
+    try std.text.find_from(s, needle, from)
+}
+
+priv fn rfind(s: str, needle: str) -> Option<u64> {
+    try std.text.rfind(s, needle)
+}
+
+/// The text after the first `start`, up to the next `end` or the end of `s`.
+pub fn between(s: str, start: str, end: str) -> Option<str> {
+    let .Some(at) = find(s, start) else { return .None }
+    let from = at + start.len()
+    let to = find(s, end, from) ?? s.len()
+    .Some(s[from..to].clone())
+}
+
+pub fn words(s: str) -> Vec<str> {
+    let found: Vec<str> = []
+    for word in s.replace("\t", " ").split(" ") {
+        if !word.is_empty() {
+            found.push(word.clone())
+        }
+    }
+    found
+}
+
+pub fn is_word(b: u8) -> bool {
+    std.text.is_ascii_alnum(b) || b == '_'
+}
+
+/// Whether `s` is not empty and every byte passes.
+pub fn all(s: str, pred: |u8| -> bool) -> bool {
+    !s.is_empty() && std.text.skip_bytes(s, 0, pred) == s.len()
+}
+
+pub fn base(path: str) -> str {
+    std.path.file_name(path) ?? path.clone()
+}
+
+pub fn parent(path: str) -> str {
+    std.path.parent(path) ?? ""
+}
+
+pub fn without_suffix(s: str, suffix: str) -> str {
+    std.text.strip_suffix(s, suffix) ?? s.clone()
+}
+
+/// Replace each dotted version number with `*`.
+pub fn hide_versions(s: str) -> str {
+    let out = ""
+    let at = 0
+    while at < s.len() {
+        let end = std.text.skip_bytes(s, at, std.text.is_ascii_digit)
+        if end == at {
+            let next = std.text.skip_bytes(s, at) { b => !std.text.is_ascii_digit(b) }
+            out.push(s[at..next])
+            at = next
+            continue
+        }
+        let last = end
+        while last + 1 < s.len() && s.byte(last) == '.' && std.text.is_ascii_digit(s.byte(last + 1)) {
+            last = std.text.skip_bytes(s, last + 1, std.text.is_ascii_digit)
+        }
+        out.push(if last > end { "*" } else { s[at..end].clone() })
+        at = last
+    }
+    out
+}
+
+/// The path of the app that holds `path`, when there is one.
+pub fn app_of(path: str) -> Option<str> {
+    let from: u64 = 0
+    while find(path, ".app", from) is .Some(at) {
+        let end = at + 4
+        if end == path.len() || path.byte(end) == '/' {
+            return .Some(path[0..end].clone())
+        }
+        from = end
+    }
+    .None
+}
+
+/// Name a program the same way across versions and helper processes.
+pub fn program(path: str, home: str) -> str {
+    let name = app_of(path) ?? path.clone()
+    if name.starts_with("/nix/store/") && name.len() > 44 && name.byte(43) == '-' {
+        name = "nix:${name[44..name.len()]}"
+    }
+    let marker = "/SystemExtensions/"
+    if find(name, marker) is .Some(at) {
+        let from = at + marker.len()
+        if find(name, "/", from) is .Some(to) && to - from == 36 {
+            name = "${name[0..from]}*${name[to..name.len()]}"
+        }
+    }
+    hide_versions(name).replace(home, "~")
+}
+
+/// Drop the unique suffix that some services add to their label.
+pub fn service_name(label: str) -> str {
+    let name = label.clone()
+    if rfind(name, ".") is .Some(at) && is_uuid(name[at + 1..name.len()]) {
+        name = name[0..at].clone()
+    }
+    if rfind(name, "-0x") is .Some(at) && all(name[at + 3..name.len()], is_lower_hex) {
+        name = name[0..at].clone()
+    }
+    hide_versions(name)
+}
+
+priv fn is_lower_hex(b: u8) -> bool {
+    std.text.is_ascii_hexdigit(b) && !std.text.is_ascii_upper(b)
+}
+
+priv fn is_upper_hex(b: u8) -> bool {
+    std.text.is_ascii_hexdigit(b) && !std.text.is_ascii_lower(b)
+}
+
+priv fn is_uuid(s: str) -> bool {
+    let parts = s.split("-")
+    let sizes: [u64; 5] = [8, 4, 4, 4, 12]
+    if parts.len() != 5 {
+        return false
+    }
+    for i in 0..5 {
+        if parts[i].len() != sizes[i] || !all(parts[i], is_upper_hex) {
+            return false
+        }
+    }
+    true
+}
+
+/// Hide the content hash that bundlers put in asset names, because it changes with each release.
+pub fn asset_name(file: str) -> str {
+    let name = base(file)
+    let folder = file[0..file.len() - name.len()].clone()
+    let dot = rfind(name, ".") ?? name.len()
+    let split = if dot < name.len() && all(name[dot + 1..name.len()], is_word) { dot } else { name.len() }
+    let stem = name[0..split].clone()
+    let extension = name[split..name.len()].clone()
+    if extension == ".wasm" && stem.len() == 18 && stem.byte(0) == 'c' && stem.byte(9) == '-' && all(stem[1..9], std.text.is_ascii_hexdigit) {
+        return "$folder*.wasm"
+    }
+    if stem.len() >= 9 && stem.byte(stem.len() - 9) == '-' {
+        let hash = stem[stem.len() - 8..stem.len()].clone()
+        let is_hash = all(hash) { b => is_word(b) || b == '-' }
+        let is_plain = all(hash) { b => std.text.is_ascii_lower(b) || b == '_' || b == '-' }
+        if is_hash && !is_plain {
+            stem = "${stem[0..stem.len() - 9]}-*"
+        }
+    }
+    hide_versions("$folder$stem$extension")
+}
+
+/// The host of a URL. The rest stays out of the report, because a URL can contain a password.
+pub fn url_host(url: str) -> Option<str> {
+    let .Some(scheme) = find(url, "://") else { return .None }
+    let rest = url[scheme + 3..url.len()].clone()
+    let end = std.text.skip_bytes(rest, 0) { b => b != '/' && b != '?' && b != '#' && b != '\\' }
+    let authority = rest[0..end].clone()
+    let host = match rfind(authority, "@") {
+        .Some(at) => authority[at + 1..authority.len()].clone(),
+        .None => authority,
+    }
+    if host.is_empty() { .None } else { .Some(std.text.ascii_lower_str(host)) }
+}
+
+/// Seconds in a `ps` time, such as `2-03:04:05.67`.
+pub fn seconds(time: str) -> f64 fails { std.Malformed } {
+    let parts = time.split("-")
+    let total: f64 = 0.0
+    for part in parts[parts.len() - 1].split(":") {
+        total = total * 60.0 + std.num.parse_f64(part)?
+    }
+    if parts.len() > 1 { total + 86400.0 * std.num.parse_f64(parts[0])? } else { total }
+}

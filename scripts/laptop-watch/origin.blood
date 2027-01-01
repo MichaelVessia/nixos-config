@@ -1,0 +1,101 @@
+/// Where software comes from: the Nix config, Apple, or somewhere else.
+namespace laptop_watch.origin
+
+priv const APPLE_PATHS: [str; 10] = [
+    "/System/", "/usr/libexec/", "/usr/sbin/", "/usr/bin/", "/bin/", "/sbin/", "/Library/Apple/",
+    "/Library/Developer/CoreSimulator/", "/Library/Developer/PrivateFrameworks/", "/private/var/db/com.apple.",
+]
+
+pub fn is_apple(path: str, home: str) -> bool {
+    for prefix in APPLE_PATHS {
+        if path.starts_with(prefix) {
+            return true
+        }
+    }
+    path.starts_with("$home/Library/Developer/CoreSimulator/")
+}
+
+pub fn of(name: str, detail: str, declared: Vec<str>, home: str) -> str {
+    let text = "$name $detail"
+    for place in ["/nix/store/", "/nix/var/", "/etc/profiles/per-user/"] {
+        if detail.contains(place) || name.starts_with("nix:") {
+            return "Nix"
+        }
+    }
+    // Any program can use an Apple-style name, so trust the path when there is one.
+    if is_apple(detail, home) || (name.starts_with("com.apple.") && !detail.starts_with("/")) {
+        return "Apple"
+    }
+    for value in declared {
+        if mentions(text, value) {
+            return "Nix"
+        }
+    }
+    "not in Nix"
+}
+
+priv fn is_edge(b: u8) -> bool {
+    b == '/' || b == ' '
+}
+
+/// Whether `value` is in `text` as a whole path part or word.
+priv fn mentions(text: str, value: str) -> bool {
+    let from: u64 = 0
+    while !value.is_empty() && laptop_watch.text.find(text, value, from) is .Some(at) {
+        let end = at + value.len()
+        if (at == 0 || is_edge(text.byte(at - 1))) && (end == text.len() || is_edge(text.byte(end))) {
+            return true
+        }
+        from = end
+    }
+    false
+}
+
+/// Names that the Nix config installs through Homebrew or the App Store.
+pub fn declared(home: str) -> Vec<str> needs { std.sys.Fs, std.sys.Process } fails { laptop_watch.host.Failure } {
+    let names: Vec<str> = []
+    let brew = laptop_watch.host.run(["/opt/homebrew/bin/brew", "info", "--cask", "--json=v2", "--installed"])?
+    for cask in laptop_watch.json.items(laptop_watch.json.field(laptop_watch.host.parse_json(brew, "brew")?, "casks")) {
+        for artifact in laptop_watch.json.items(laptop_watch.json.field(cask, "artifacts")) {
+            names.append_cloned(laptop_watch.json.strings(laptop_watch.json.field(artifact, "app")))
+            for step in laptop_watch.json.items(laptop_watch.json.field(artifact, "uninstall")) {
+                for key in ["launchctl", "pkgutil", "quit", "delete"] {
+                    names.append_cloned(laptop_watch.json.strings(laptop_watch.json.field(step, key)))
+                }
+                for item in laptop_watch.json.strings(laptop_watch.json.field(step, "login_item")) {
+                    names.push("$item.app")
+                }
+            }
+        }
+    }
+    // App Store apps look like `"Name" = 123;`.
+    for line in laptop_watch.host.read_text("$home/nixos-config/hosts/flomac/default.nix")?.lines() {
+        let parts = line.trim().split("\"")
+        if parts.len() == 3 && parts[0].is_empty() && parts[2].starts_with(" = ") {
+            let number = laptop_watch.text.between(parts[2], " = ", ";") ?? ""
+            if laptop_watch.text.all(number, std.text.is_ascii_digit) {
+                names.push("${parts[1]}.app")
+            }
+        }
+    }
+    names
+}
+
+/// Who signed the program that a path or command starts.
+pub fn signer(detail: str) -> Option<str> needs { std.sys.Fs, std.sys.Process } {
+    if !detail.starts_with("/") {
+        return .None
+    }
+    let program = if laptop_watch.host.exists(detail) { detail.clone() } else { detail.split(" ")[0].clone() }
+    let target = laptop_watch.text.app_of(detail) ?? program
+    let is_data = target.ends_with(".json") || target.ends_with(".plist") || target.ends_with(".toml") || target.ends_with(".asar")
+    if is_data || !laptop_watch.host.exists(target) {
+        return .None
+    }
+    let report = try {
+        std.text.from_utf8_lossy(laptop_watch.host.output_of(["codesign", "-dv", "--verbose=2", target])?.stderr)
+    } catch {
+        laptop_watch.host.Failure { message } => return .Some("could not check: $message"),
+    }
+    .Some(laptop_watch.text.between(report, "Authority=", "\n") ?? "NO DEVELOPER SIGNATURE")
+}

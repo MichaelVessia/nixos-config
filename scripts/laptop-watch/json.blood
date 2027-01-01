@@ -1,0 +1,48 @@
+/// Lookups in JSON from other programs, where any part can be missing.
+namespace laptop_watch.json
+
+pub fn field(v: std.json.Value, key: str) -> Option<std.json.Value> {
+    try v.get(key)
+}
+
+pub fn text(v: std.json.Value, key: str) -> Option<str> {
+    match field(v, key) {
+        .Some(.Str(s)) => .Some(s),
+        _ => .None,
+    }
+}
+
+pub fn fields(v: Option<std.json.Value>) -> Vec<(str, std.json.Value)> {
+    let found: Vec<(str, std.json.Value)> = []
+    if v is .Some(.Object { keys, values }) {
+        for i in 0..keys.len() {
+            found.push((keys[i].clone(), values[i].clone()))
+        }
+    }
+    found
+}
+
+/// The items of a list, or the value itself when it is not a list.
+pub fn items(v: Option<std.json.Value>) -> Vec<std.json.Value> {
+    match v {
+        .Some(.List(values)) => {
+            let found: Vec<std.json.Value> = []
+            for i in 0..values.len() {
+                found.push(values[i].clone())
+            }
+            found
+        },
+        .Some(value) => [value.clone()],
+        .None => [],
+    }
+}
+
+pub fn strings(v: Option<std.json.Value>) -> Vec<str> {
+    let found: Vec<str> = []
+    for item in items(v) {
+        if item is .Str(s) {
+            found.push(s.clone())
+        }
+    }
+    found
+}

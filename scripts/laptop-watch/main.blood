@@ -1,0 +1,272 @@
+/// Report software on this Mac that is new since the last accepted scan.
+///
+/// It only collects and compares facts: installed and running software, settings that run commands
+/// or redirect traffic, the contents of programs, and sensor use. The reader decides what matters.
+///
+/// A scan never changes the baseline, so a failed run loses nothing. Use `--accept` after you
+/// have read the report.
+namespace laptop_watch
+
+priv const USAGE: str = "usage: laptop-watch [--accept]"
+
+extern service User {
+    fn id() -> u32 = "getuid"
+}
+
+@derive(std.Json)
+priv struct Scan {
+    priv time: f64
+    priv processes: Map<str, laptop_watch.checks.Process>
+    priv inventory: Map<str, Map<str, str>>
+}
+
+@derive(std.Json)
+priv struct Finding {
+    priv name: str
+    priv origin: str
+    priv detail: str
+    priv signer: Option<str>
+}
+
+@derive(std.Json)
+priv struct Report {
+    priv first_scan: bool
+    priv new: Map<str, Vec<Finding>>
+    priv gone: Map<str, Vec<str>>
+    priv cpu_percent_of_one_core: Map<str, f64>
+    priv microphone_open_now: Option<Vec<str>>
+    priv hours_covered: u64
+    priv sensor_use: Option<Map<str, str>>
+    priv privacy_checks: Option<Map<str, u64>>
+    priv failed_checks: Map<str, str>
+}
+
+priv struct State {
+    priv folder: str
+}
+
+priv fn State.baseline(s: State) -> str {
+    "${s.folder}/baseline.json"
+}
+
+priv fn State.last_scan(s: State) -> str {
+    "${s.folder}/last-scan.json"
+}
+
+/// Programs come and go, so the baseline keeps every one it has accepted.
+priv fn is_cumulative(category: str) -> bool {
+    category == "programs" || category == "listeners" || category == "program contents"
+}
+
+priv fn load<T: std.Json>(path: str) -> Option<T> needs { std.sys.Fs } fails { laptop_watch.host.Failure } {
+    if !laptop_watch.host.exists(path) {
+        return .None
+    }
+    let text = laptop_watch.host.read_text(path)?
+    let value: T = std.json.decode(text) catch {
+        e => fail laptop_watch.host.Failure { message: "$path: ${e.format()}" }
+    }
+    .Some(value)
+}
+
+priv fn save<T: std.Json>(path: str, value: T) needs { std.sys.Fs } fails { laptop_watch.host.Failure } {
+    try {
+        std.sys.Fs.make_dir_all(laptop_watch.text.parent(path))?
+        std.sys.Fs.write_atomic(path, std.json.encode(value))?
+    } catch {
+        e => fail laptop_watch.host.Failure { message: "$e" },
+    }
+}
+
+/// Keep what a check found, or its failure. One failed check must not hide the others.
+priv fn keep<T>(mut failed: Map<str, str>, name: str, move result: Result<T, laptop_watch.host.Failure>) -> Option<T> {
+    match move result {
+        .Ok(value) => .Some(value),
+        .Err(e) => {
+            failed.insert(name.clone(), e.message.clone())
+            .None
+        },
+    }
+}
+
+/// Average CPU since the last scan, as a percentage of one core.
+priv fn cpu_use(running: Map<str, laptop_watch.checks.Process>, previous: Option<Scan>, now: f64, home: str) -> Map<str, f64> {
+    let used: Map<str, f64> = Map.new()
+    running.for_each { pid, process =>
+        let spent = process.cpu
+        let since = process.started
+        if previous is .Some(scan) {
+            since = scan.time
+            // A new process can reuse the number of an old one.
+            if scan.processes.get_view(pid) is .Some(old) && std.f64.abs(old.started - process.started) < 5.0 {
+                spent -= old.cpu
+            }
+        }
+        let name = laptop_watch.text.program(process.path, home)
+        let elapsed = std.num.max(now - since, 60.0)
+        used.insert(name.clone(), (used.lookup(name) ?? 0.0) + 100.0 * spent / elapsed)
+    }
+    let top: Map<str, f64> = Map.new()
+    for (name, percent) in laptop_watch.sensors.by_size(used) {
+        if percent >= 1.0 && top.len() < 12 {
+            top.insert(name.clone(), std.f64.round(percent * 10.0) / 10.0)
+        }
+    }
+    top
+}
+
+priv fn scan(state: State, home: str) -> Report needs { User, laptop_watch.checks.Kernel, laptop_watch.sensors.CoreAudio, std.sys.Clock, std.sys.Env, std.sys.Fs, std.sys.Process, std.tasks.Tasks } fails { laptop_watch.host.Failure } {
+    let previous: Option<Scan> = load(state.last_scan())?
+    let baseline: Option<Map<str, Map<str, str>>> = load(state.baseline())?
+    let now = laptop_watch.checks.now()
+    let hours: u64 = match previous {
+        .Some(last) => std.num.clamp(std.f64.ceil((now - last.time) / 3600.0), 24.0, 72.0).to_u64(),
+        .None => 24,
+    }
+    let running = laptop_watch.checks.processes()?
+    // Parallel checks cannot read the environment.
+    let user = User.id()
+    let shell = std.sys.Env.snapshot()
+    let own_path = std.sys.Process.self_path() ?? ""
+    let failed: Map<str, str> = Map.new()
+    let microphone = keep(mut failed, "microphone open now", try laptop_watch.sensors.microphone_now(running, home))
+
+    let results: Vec<(str, Result<laptop_watch.checks.Found, laptop_watch.host.Failure>)> = []
+    let declared: Vec<str> = []
+    let sensor_use: Option<Map<str, str>> = .None
+    let privacy_checks: Option<Map<str, u64>> = .None
+    scope {
+        let names = fork { laptop_watch.origin.declared(home)? }
+        let sensors = fork { laptop_watch.sensors.sensor_use(hours)? }
+        let privacy = fork { laptop_watch.sensors.privacy_checks(hours, home)? }
+        let startup = fork { laptop_watch.checks.startup_items(home, user)? }
+        let apps = fork { laptop_watch.checks.apps(home)? }
+        let listeners = fork { laptop_watch.checks.listeners(running, home)? }
+        let extensions = fork { laptop_watch.checks.extensions(home)? }
+        let managed = fork { laptop_watch.checks.managed()? }
+        let settings = fork { laptop_watch.checks.tool_settings(home)? }
+        let interception = fork { laptop_watch.checks.interception(home, shell)? }
+        let app_contents = fork { laptop_watch.checks.app_contents(home)? }
+        let program_contents = fork { laptop_watch.checks.program_contents(running, home, own_path) }
+        results.push(("startup items", std.tasks.Task.join(move startup)))
+        results.push(("apps", std.tasks.Task.join(move apps)))
+        results.push(("programs", .Ok(laptop_watch.checks.programs(running, home))))
+        results.push(("listeners", std.tasks.Task.join(move listeners)))
+        results.push(("extensions", std.tasks.Task.join(move extensions)))
+        results.push(("packages and managed settings", std.tasks.Task.join(move managed)))
+        results.push(("tool settings", std.tasks.Task.join(move settings)))
+        results.push(("traffic interception", std.tasks.Task.join(move interception)))
+        results.push(("app contents", std.tasks.Task.join(move app_contents)))
+        results.push(("program contents", .Ok(std.tasks.Task.join_ok(move program_contents))))
+        declared = keep(mut failed, "declared software", std.tasks.Task.join(move names)) ?? []
+        sensor_use = keep(mut failed, "sensor use", std.tasks.Task.join(move sensors))
+        privacy_checks = keep(mut failed, "privacy checks", std.tasks.Task.join(move privacy))
+    }
+
+    let inventory: Map<str, Map<str, str>> = Map.new()
+    let added: Map<str, Vec<Finding>> = Map.new()
+    let gone: Map<str, Vec<str>> = Map.new()
+    for (category, result) in move results {
+        let .Some(found) = keep(mut failed, category, move result) else { continue }
+        let known = match baseline {
+            .Some(b) => b.lookup(category) ?? Map.new(),
+            .None => Map.new(),
+        }
+        let fresh = found.items.keys()
+        fresh.retain { name => !known.contains(name) }
+        fresh.sort()
+        if !fresh.is_empty() {
+            // Many items can share one program, and a signature check is slow.
+            let details = fresh.map { name => found.items.lookup(name) ?? "" }
+            details.sort()
+            details.dedup()
+            let signers = std.tasks.par_map(details) { detail => laptop_watch.origin.signer(detail) }
+            let findings = fresh.map { name =>
+                let detail = found.items.lookup(name) ?? ""
+                let at = details.index_of(detail) ?? 0
+                Finding {
+                    name: name.clone(),
+                    origin: laptop_watch.origin.of(name, detail, declared, home),
+                    detail,
+                    signer: signers[at].clone(),
+                }
+            }
+            added.insert(category.clone(), findings)
+        }
+        if !is_cumulative(category) {
+            let missing = known.keys()
+            missing.retain { name => !found.items.contains(name) }
+            missing.sort()
+            if !missing.is_empty() {
+                gone.insert(category.clone(), missing)
+            }
+        }
+        inventory.insert(category, found.items)
+    }
+
+    let report = Report {
+        first_scan: baseline.is_none(),
+        new: added,
+        gone,
+        cpu_percent_of_one_core: cpu_use(running, previous, now, home),
+        microphone_open_now: microphone,
+        hours_covered: hours,
+        sensor_use,
+        privacy_checks,
+        failed_checks: failed,
+    }
+    save(state.last_scan(), Scan { time: now, processes: running, inventory })?
+    report
+}
+
+/// Make the last scan the baseline, and return its number of items.
+priv fn accept(state: State) -> u64 needs { std.sys.Fs } fails { laptop_watch.host.Failure } {
+    let last: Option<Scan> = load(state.last_scan())?
+    let .Some(scanned) = last else {
+        fail laptop_watch.host.Failure { message: "Run a scan first." }
+    }
+    let old: Option<Map<str, Map<str, str>>> = load(state.baseline())?
+    let baseline = old ?? Map.new()
+    for (category, items) in scanned.inventory.entries() {
+        // A check that failed is not in the scan, so its old items stay.
+        let accepted = if is_cumulative(category) { baseline.lookup(category) ?? Map.new() } else { Map.new() }
+        for (name, detail) in items.entries() {
+            accepted.insert(name.clone(), detail.clone())
+        }
+        baseline.insert(category.clone(), accepted)
+    }
+    save(state.baseline(), baseline)?
+    let total: u64 = 0
+    baseline.for_each { _, items => total += items.len() }
+    total
+}
+
+priv fn start(args: Vec<str>) -> u8 needs { User, laptop_watch.checks.Kernel, laptop_watch.sensors.CoreAudio, std.sys.Clock, std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks } fails { laptop_watch.host.Failure, std.sys.IoError } {
+    let home = std.sys.Env.var("HOME") ?? ""
+    let state = State { folder: std.sys.Env.var("LAPTOP_WATCH_STATE") ?? "$home/.local/state/laptop-watch" }
+    if args.is_empty() {
+        std.sys.Stdio.write_out("${std.json.encode_pretty(scan(state, home)?)}\n")?
+        return 0
+    }
+    if args.len() == 1 && args[0] == "--accept" {
+        std.sys.Stdio.write_out("Accepted ${accept(state)?} items.\n")?
+        return 0
+    }
+    std.sys.Stdio.eprintln(USAGE)
+    2
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks, laptop_watch.checks.Kernel, laptop_watch.sensors.CoreAudio, User } {
+        try { start(std.os.args())? } catch {
+            laptop_watch.host.Failure { message } => {
+                std.sys.Stdio.eprintln("laptop-watch: $message")
+                1
+            },
+            std.sys.IoError { path, kind } => {
+                std.sys.Stdio.eprintln("laptop-watch: $path: $kind")
+                1
+            },
+        }
+    }
+}

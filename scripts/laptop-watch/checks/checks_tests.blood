@@ -1,0 +1,50 @@
+namespace laptop_watch.checks
+
+test "hooks are found at different depths" {
+    let nested = std.json.Value.parse("{\"PreToolUse\":[{\"matcher\":\"Bash\",\"hooks\":[{\"type\":\"command\",\"command\":\"/opt/tool\"}]}]}")?
+    assert hook_commands(nested) == [("PreToolUse", "/opt/tool")]
+    let flat = std.json.Value.parse("{\"beforeShellExecution\":[{\"command\":\"/opt/tool\"}]}")?
+    assert hook_commands(flat) == [("beforeShellExecution", "/opt/tool")]
+}
+
+test "TOML servers come from table headers" {
+    let config = "model = \"x\"\n[mcp_servers.one]\ncommand = \"a\"\n[mcp_servers.one.env]\n[mcp_servers.\"two.b\"]\n"
+    assert toml_servers(config)? == ["one", "two.b"]
+}
+
+test "an inline TOML server table is a failure, not silence" {
+    let result = try toml_servers("mcp_servers = { tool = { command = \"a\" } }")
+    assert result.is_err()
+}
+
+test "a listener keeps its address scope and process" {
+    let local = Listener.parse("tcp4 0 0 127.0.0.1.8080 *.* LISTEN 0 0 131072 131072 My App:512 00100 00000006")
+    assert local == .Some(Listener { address: "127.0.0.1", port: 8080, pid: "512" })
+    let open = Listener.parse("tcp46 0 0 *.60123 *.* LISTEN 0 0 131072 131072 node:77 00100") ?? fail NotFound {}
+    assert open.place() == "temporary port (network)"
+    assert Listener.parse("tcp4 0 0 127.0.0.1.8080 1.2.3.4.443 ESTABLISHED 0 0 1 1 a:5 0") == .None
+}
+
+test "an opaque file is one that is not code, text, or media" {
+    assert is_opaque("resources/payload.bin")
+    assert is_opaque("resources/helper")
+    assert !is_opaque("main/index.js")
+    assert !is_opaque("node_modules/x/y.node")
+    assert !is_opaque("LICENSES.chromium")
+}
+
+test "an archive header gives every path" {
+    let header = std.json.Value.parse("{\"files\":{\"a\":{\"files\":{\"b.bin\":{\"size\":1}}},\"c.js\":{\"size\":2}}}")?
+    assert asar_files(header) == ["a/b.bin", "c.js"]
+}
+
+test "program code shows device checks and service names" {
+    let found = Found.new()
+    read_part(mut found, "xx IOPlatformUUID serviceName:\"Example Service\" serviceName:\"\" yy", "App", "/a")
+    assert found.items.keys() == ["App code mentions IOPlatformUUID", "App service \"Example Service\""]
+}
+
+test "a variable that sends traffic somewhere is found by its ending" {
+    assert is_address_name("EXAMPLE_BASE_URL") && is_address_name("https_proxy") && is_address_name("X_ENDPOINT")
+    assert !is_address_name("NO_PROXY") && !is_address_name("PATH")
+}

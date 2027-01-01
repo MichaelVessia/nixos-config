@@ -1,0 +1,21 @@
+namespace laptop_watch.sensors
+
+test "a sensor counts from its first event to its last" {
+    let events: Vec<Event> = [
+        Event { time: "2027-01-01 09:00:00.000000-0500", message: "Active activity attributions [\"mic:com.x\"]" },
+        Event { time: "2027-01-01 09:01:00.000000-0500", message: "Active activity attributions [\"mic:com.x\", \"scr:com.y\"]" },
+        Event { time: "2027-01-01 09:03:00.000000-0500", message: "Active activity attributions []" },
+    ]
+    let used = sensor_seconds(events, log_seconds("2027-01-01 10:00:00.000000-0500")?)?
+    assert used.lookup("mic:com.x") == .Some(180.0)
+    assert used.lookup("scr:com.y") == .Some(120.0)
+}
+
+test "a permission check names the responsible app and the answer" {
+    let events: Vec<Event> = [
+        Event { time: "", message: "AUTHREQ_CTX: msgID=12.3, function=x, service=kTCCServiceMicrophone, preflight=yes" },
+        Event { time: "", message: "AUTHREQ_ATTRIBUTION: msgID=12.3, attribution={responsible={TCCDProcess: identifier=a, pid=1, binary_path=/opt/tool}, accessing={TCCDProcess: identifier=b, pid=2, binary_path=/opt/other}, }" },
+        Event { time: "", message: "AUTHREQ_RESULT: msgID=12.3, authValue=2, authReason=4" },
+    ]
+    assert count_checks(events, "/Users/me").lookup("microphone: /opt/tool (allowed)") == .Some(1.0)
+}
