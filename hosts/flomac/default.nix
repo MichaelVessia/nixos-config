@@ -48,6 +48,7 @@ in {
       "ghostty"
       "google-drive"
       "grok-bot"
+      "grok-build-app" # Desktop editor, formerly Cursor
       "anomalyco/tap/hex"
       "jordanbaird-ice"
       "karabiner-elements"
